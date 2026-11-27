@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>МатКласс — Онлайн-репетиторство по алгебре и геометрии</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .grid-canvas-bg {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+        linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 leading-tight truncate text-sm sm:text-base">МатКласс</div>
+          <div class="text-xs text-slate-500 truncate hidden sm:block">Алгебра и геометрия</div>
+        </div>
+      </div>
+
+      <!-- Role Switcher -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0" role="tablist" aria-label="Переключатель роли">
+        <button id="role-teacher-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span>Преподаватель</span>
+        </button>
+        <button id="role-student-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span>Ученик</span>
+        </button>
+      </div>
+
+      <!-- Top Help & Quick Call CTA -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="header-help-btn" type="button" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-semibold px-3 sm:px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors">
+          <i data-lucide="help-circle" class="w-4 h-4 text-amber-600"></i>
+          <span>Помощь</span>
+        </button>
+        <button id="header-call-btn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors">
+          <i data-lucide="video" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Созвон</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-5">
+    <!-- Left Sidebar: Students & Summary -->
+    <aside class="w-full lg:w-72 shrink-0 flex flex-col gap-4">
+      <!-- Role Info Card -->
+      <div id="sidebar-profile-card" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"></div>
+
+      <!-- Students List (Teacher) OR Student Switcher (Student demo mode) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="students-panel-title" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ученики</h2>
+          <button id="add-student-btn" type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-700 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-indigo-50 transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Добавить</span>
+          </button>
+        </div>
+        <div id="students-list" class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible pb-1 lg:pb-0 custom-scroll"></div>
+      </div>
+
+      <!-- Next Lesson & Call Card -->
+      <div id="next-lesson-card" class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-4 text-white shadow-sm flex flex-col gap-3"></div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 flex flex-col gap-4">
+      <!-- Top Context Bar + Tabs -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="active-student-header" class="flex items-center gap-3 min-w-0"></div>
+
+        <!-- Section Tabs -->
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto shrink-0">
+          <button id="tab-assignments" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <span>Задания</span>
+            <span id="badge-assignments" class="hidden text-[11px] px-1.5 py-0.5 rounded-full font-semibold"></span>
+          </button>
+          <button id="tab-chat" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Чат</span>
+            <span id="badge-chat" class="hidden text-[11px] px-1.5 py-0.5 rounded-full font-semibold"></span>
+          </button>
+          <button id="tab-schedule" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            <span>Созвоны</span>
+          </button>
+          <button id="tab-help" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <span>Помощь</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Tab View -->
+      <section id="main-view" class="flex-1 flex flex-col gap-4"></section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden animate-fade-up my-auto"></div>
+  </div>
+
+  <!-- Interactive Video Call + Math Whiteboard Modal -->
+  <div id="call-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden flex-col p-2 sm:p-4">
+    <div class="max-w-7xl w-full mx-auto flex-1 bg-slate-900 rounded-2xl border border-slate-700 overflow-hidden flex flex-col shadow-2xl min-h-0">
+      <!-- Call Header -->
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <div class="min-w-0">
+            <div id="call-title" class="text-white font-semibold text-sm sm:text-base truncate">Онлайн-урок</div>
+            <div id="call-subtitle" class="text-slate-400 text-xs truncate">Интерактивная доска в клетку</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span id="call-timer" class="text-xs font-mono text-slate-300 bg-slate-800 px-2.5 py-1 rounded-lg">00:00</span>
+          <button id="call-copy-link-btn" type="button" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Ссылка</span>
+          </button>
+          <button id="call-close-btn" type="button" class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors">
+            <i data-lucide="phone-off" class="w-4 h-4"></i>
+            <span>Завершить</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Call Body: Whiteboard + Participants -->
+      <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+        <!-- Interactive Math Whiteboard -->
+        <div class="flex-1 flex flex-col min-h-0 bg-slate-100">
+          <!-- Whiteboard Toolbar -->
+          <div class="px-3 py-2 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0 relative z-20">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button data-wb-tool="pen" type="button" class="wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white flex items-center gap-1">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Ручка</span>
+              </button>
+              <button data-wb-tool="line" type="button" class="wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1">
+                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                <span>Отрезок</span>
+              </button>
+
+              <!-- Geometric Shapes Dropdown -->
+              <div class="relative" id="wb-shapes-dropdown-wrap">
+                <button id="wb-shapes-trigger" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="shapes" class="w-3.5 h-3.5"></i>
+                  <span id="wb-shapes-label">Фигуры</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+                <div id="wb-shapes-menu" class="hidden absolute left-0 top-full mt-1.5 w-64 sm:w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-2.5 z-30">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1.5 mb-1">Треугольники</div>
+                  <div class="grid grid-cols-2 gap-1 mb-2">
+                    <button data-wb-shape="tri-equilateral" data-shape-name="Равност. △" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">△</span><span>Равносторонний</span>
+                    </button>
+                    <button data-wb-shape="tri-right" data-shape-name="Прямоуг. ⊿" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">⊿</span><span>Прямоугольный</span>
+                    </button>
+                    <button data-wb-shape="tri-isosceles" data-shape-name="Равнобедр. △" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">▲</span><span>Равнобедренный</span>
+                    </button>
+                    <button data-wb-shape="tri-obtuse" data-shape-name="Тупоуг. △" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">◺</span><span>Тупоугольный</span>
+                    </button>
+                  </div>
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1.5 mb-1">Четырёхугольники и прочие</div>
+                  <div class="grid grid-cols-2 gap-1">
+                    <button data-wb-shape="square" data-shape-name="Квадрат" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">□</span><span>Квадрат</span>
+                    </button>
+                    <button data-wb-shape="rect" data-shape-name="Прямоугольник" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">▭</span><span>Прямоугольник</span>
+                    </button>
+                    <button data-wb-shape="parallelogram" data-shape-name="Параллелограмм" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">▱</span><span>Параллелограмм</span>
+                    </button>
+                    <button data-wb-shape="trapezoid" data-shape-name="Трапеция" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">⏢</span><span>Трапеция</span>
+                    </button>
+                    <button data-wb-shape="rhombus" data-shape-name="Ромб" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">◇</span><span>Ромб</span>
+                    </button>
+                    <button data-wb-shape="circle" data-shape-name="Окружность" type="button" class="wb-shape-item text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5">
+                      <span class="text-sm leading-none">○</span><span>Окружность</span>
+                    </button>
+                    <button data-wb-shape="axes" data-shape-name="Оси XY" type="button" class="wb-shape-item col-span-2 text-left px-2 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-1.5 border-t border-slate-100 mt-1 pt-1.5">
+                      <span class="text-sm leading-none">┼</span><span>Координатная плоскость (оси X, Y)</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <button data-wb-tool="text" type="button" class="wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1">
+                <i data-lucide="type" class="w-3.5 h-3.5"></i>
+                <span>Текст</span>
+              </button>
+              <button data-wb-tool="eraser" type="button" class="wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1">
+                <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                <span>Ластик</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1" id="wb-colors">
+                <button data-wb-color="#0f172a" type="button" aria-label="Чёрный" class="w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-indigo-500"></button>
+                <button data-wb-color="#2563eb" type="button" aria-label="Синий" class="w-5 h-5 rounded-full bg-blue-600"></button>
+                <button data-wb-color="#dc2626" type="button" aria-label="Красный" class="w-5 h-5 rounded-full bg-red-600"></button>
+                <button data-wb-color="#059669" type="button" aria-label="Зелёный" class="w-5 h-5 rounded-full bg-emerald-600"></button>
+              </div>
+              <button id="wb-undo-btn" type="button" title="Отменить последнее действие" class="px-2 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 flex items-center gap-1">
+                <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Назад</span>
+              </button>
+              <button id="wb-grid-toggle" type="button" class="px-2 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Клетка
+              </button>
+              <button id="wb-clear-btn" type="button" class="px-2 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200">
+                Очистить
+              </button>
+            </div>
+          </div>
+          <!-- Canvas Container -->
+          <div id="wb-container" class="flex-1 relative min-h-[260px] grid-canvas-bg overflow-hidden">
+            <canvas id="wb-canvas" class="absolute inset-0 w-full h-full touch-none cursor-crosshair"></canvas>
+            <!-- Draggable Text Labels Layer -->
+            <div id="wb-labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+            <!-- Floating Inline Text Input for Whiteboard Labels -->
+            <div id="wb-text-overlay" class="hidden absolute z-20 flex-col gap-1 bg-white/95 backdrop-blur rounded-xl shadow-lg border border-indigo-300 p-2 min-w-[200px]">
+              <div class="flex items-center gap-1">
+                <input id="wb-text-input" type="text" placeholder="12 см, 90°, A, x²..." class="flex-1 min-w-0 text-sm font-medium px-2 py-1 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900" />
+                <button id="wb-text-commit" type="button" title="Добавить на доску (Enter)" class="w-7 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="check" class="w-4 h-4"></i>
+                </button>
+                <button id="wb-text-cancel" type="button" title="Отмена (Esc)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-1 flex-wrap">
+                <div class="flex items-center gap-0.5">
+                  <button data-wb-text-sym="²" type="button" class="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold">²</button>
+                  <button data-wb-text-sym="³" type="button" class="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold">³</button>
+                  <button data-wb-text-sym="°" type="button" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 text-[11px] font-semibold">°</button>
+                  <button data-wb-text-sym="√" type="button" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 text-[11px] font-semibold">√</button>
+                  <button data-wb-text-sym="∠" type="button" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 text-[11px] font-semibold">∠</button>
+                  <button data-wb-text-sym="π" type="button" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 text-[11px] font-semibold">π</button>
+                  <button data-wb-text-sym=" см" type="button" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 text-[11px] font-medium">см</button>
+                </div>
+                <div class="flex items-center gap-0.5" id="wb-text-sizes">
+                  <button data-wb-size="14" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">S</button>
+                  <button data-wb-size="18" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-600 text-white">M</button>
+                  <button data-wb-size="26" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">L</button>
+                </div>
+              </div>
+            </div>
+            <div class="absolute bottom-2 left-3 text-[11px] text-slate-400 pointer-events-none select-none bg-white/80 px-2 py-0.5 rounded">
+              Рисуйте фигуры или выберите «Текст» · Готовые надписи можно перетаскивать мышкой и редактировать двойным кликом
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Video Tiles & Controls -->
+        <div class="w-full lg:w-72 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 p-3 flex flex-col justify-between gap-3 shrink-0">
+          <div class="grid grid-cols-2 lg:grid-cols-1 gap-3">
+            <!-- Teacher Tile -->
+            <div class="relative rounded-xl bg-slate-800 border border-slate-700 aspect-video flex flex-col items-center justify-center p-3 overflow-hidden">
+              <div class="w-12 h-12 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center font-bold text-lg">
+                П
+              </div>
+              <span class="mt-2 text-xs font-medium text-slate-200">Преподаватель</span>
+              <span id="call-cam-badge" class="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">В сети</span>
+            </div>
+            <!-- Student Tile -->
+            <div class="relative rounded-xl bg-slate-800 border border-slate-700 aspect-video flex flex-col items-center justify-center p-3 overflow-hidden">
+              <div id="call-student-avatar" class="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center font-bold text-lg">
+                У
+              </div>
+              <span id="call-student-name" class="mt-2 text-xs font-medium text-slate-200">Ученик</span>
+              <span class="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">В сети</span>
+            </div>
+          </div>
+
+          <!-- Call Media Controls -->
+          <div class="flex items-center justify-center gap-2 pt-2 border-t border-slate-800">
+            <button id="toggle-mic-btn" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition-colors" title="Микрофон">
+              <i data-lucide="mic" class="w-5 h-5"></i>
+            </button>
+            <button id="toggle-cam-btn" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition-colors" title="Камера">
+              <i data-lucide="video" class="w-5 h-5"></i>
+            </button>
+            <button id="toggle-screen-btn" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition-colors" title="Показать экран">
+              <i data-lucide="monitor-up" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'matklass_prototype_v1';
+      const QUICK_POWERS = ['²', '³', '⁴', '⁵', 'ⁿ'];
+      const EXTRA_SUPERSCRIPTS = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹', '⁻', '⁺', '⁽', '⁾', 'ⁿ', 'ˣ', 'ᵏ'];
+      const MATH_SYMBOLS = ['√()', '()', 'π', '∠', '△', '°', '≠', '≤', '≥', '±', '·', '½'];
+      const SUPERSCRIPT_MAP = {
+        '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+        '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+        '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾',
+        'n': 'ⁿ', 'x': 'ˣ', 'k': 'ᵏ', 'i': 'ⁱ', 'a': 'ᵃ', 'b': 'ᵇ', 'm': 'ᵐ', 'y': 'ʸ',
+        'н': 'ⁿ', 'х': 'ˣ', 'к': 'ᵏ'
+      };
+      const activeSuperscriptTargets = new Set();
+
+      function toSuperscript(str) {
+        return String(str).split('').map(ch => SUPERSCRIPT_MAP[ch.toLowerCase()] || ch).join('');
+      }
+
+      function insertAtCursor(el, token) {
+        if (!el) return;
+        const start = el.selectionStart != null ? el.selectionStart : el.value.length;
+        const end = el.selectionEnd != null ? el.selectionEnd : el.value.length;
+        const selected = el.value.slice(start, end);
+        let inserted = token;
+        let newCursor = start + token.length;
+
+        if (token === '√()') {
+          inserted = selected ? `√(${selected})` : '√()';
+          newCursor = selected ? start + inserted.length : start + 2;
+        } else if (token === '()') {
+          inserted = selected ? `(${selected})` : '()';
+          newCursor = selected ? start + inserted.length : start + 1;
+        }
+
+        el.value = el.value.slice(0, start) + inserted + el.value.slice(end);
+        el.focus();
+        el.setSelectionRange(newCursor, newCursor);
+      }
+
+      function renderMathToolbar(targetId, isModal) {
+        const isSupOn = activeSuperscriptTargets.has(targetId);
+        const wrapperCls = isModal
+          ? 'mb-1.5 flex flex-col gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2'
+          : 'px-3 pt-2 pb-1.5 bg-white border-t border-slate-200 flex flex-col gap-1.5';
+
+        return `
+          <div class="${wrapperCls}" data-math-toolbar="${targetId}">
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="text-[11px] font-medium text-slate-400 mr-0.5 select-none">Степень:</span>
+              ${QUICK_POWERS.map(pw => `
+                <button data-math-insert="${pw}" data-target="${targetId}" type="button" title="Добавить степень ${pw}" class="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-xs font-semibold transition-colors">${pw}</button>
+              `).join('')}
+              <button data-sup-toggle="${targetId}" type="button" title="Включить ввод любой степени с клавиатуры или поднять выделенный текст в степень" class="px-2 py-0.5 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1 ${
+                isSupOn
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                  : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400 hover:text-indigo-700'
+              }">
+                <span>aⁿ</span>
+                <span class="text-[10px] font-medium">${isSupOn ? 'вкл' : 'другая'}</span>
+              </button>
+              <span class="w-px h-4 bg-slate-200 mx-0.5"></span>
+              ${MATH_SYMBOLS.map(sym => `
+                <button data-math-insert="${sym}" data-target="${targetId}" type="button" class="px-1.5 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-xs font-medium text-slate-700 transition-colors">${sym}</button>
+              `).join('')}
+            </div>
+            <div data-sup-pad="${targetId}" class="${isSupOn ? 'flex' : 'hidden'} items-center gap-1 flex-wrap pt-1 border-t border-slate-200/80">
+              <span class="text-[11px] text-indigo-600 font-medium mr-1">Ввод степени (печатайте 0–9, +, -, n, x · Пробел — выход):</span>
+              ${EXTRA_SUPERSCRIPTS.map(sup => `
+                <button data-math-insert="${sup}" data-target="${targetId}" type="button" class="w-6 h-6 rounded-md bg-white hover:bg-indigo-600 hover:text-white text-indigo-700 border border-indigo-200 text-xs font-semibold flex items-center justify-center transition-colors">${sup}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function updateSuperscriptToolbarUI(targetId) {
+        const isSupOn = activeSuperscriptTargets.has(targetId);
+        const toggleBtn = document.querySelector(`[data-sup-toggle="${targetId}"]`);
+        const pad = document.querySelector(`[data-sup-pad="${targetId}"]`);
+        if (toggleBtn) {
+          toggleBtn.className = `px-2 py-0.5 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1 ${
+            isSupOn
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+              : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400 hover:text-indigo-700'
+          }`;
+          toggleBtn.innerHTML = `<span>aⁿ</span><span class="text-[10px] font-medium">${isSupOn ? 'вкл' : 'другая'}</span>`;
+        }
+        if (pad) {
+          if (isSupOn) {
+            pad.classList.remove('hidden');
+            pad.classList.add('flex');
+          } else {
+            pad.classList.add('hidden');
+            pad.classList.remove('flex');
+          }
+        }
+      }
+
+      const DEFAULT_STATE = {
+        role: 'teacher', // 'teacher' | 'student'
+        activeStudentId: 's1',
+        activeTab: 'assignments', // 'assignments' | 'chat' | 'schedule'
+        assignmentFilter: 'all', // 'all' | 'submitted' | 'new' | 'checked'
+        subjectFilter: 'all', // 'all' | 'Алгебра' | 'Геометрия'
+        students: [
+          {
+            id: 's1',
+            name: 'Ученик 1',
+            grade: '8 класс',
+            goal: 'Квадратные уравнения и геометрия',
+            initials: 'У1',
+            color: 'bg-indigo-100 text-indigo-700',
+            callLink: 'https://telemost.yandex.ru/j/matklass-801',
+            nextLesson: {
+              date: '2026-11-28',
+              time: '17:00',
+              subject: 'Алгебра',
+              topic: 'Теорема Виета и разложение на множители'
+            }
+          },
+          {
+            id: 's2',
+            name: 'Ученик 2',
+            grade: '9 класс (ОГЭ)',
+            goal: 'Подготовка к ОГЭ: 1-я и 2-я часть',
+            initials: 'У2',
+            color: 'bg-emerald-100 text-emerald-700',
+            callLink: 'https://telemost.yandex.ru/j/matklass-902',
+            nextLesson: {
+              date: '2026-11-27',
+              time: '18:30',
+              subject: 'Геометрия',
+              topic: 'Подобие треугольников и задачи №23 ОГЭ'
+            }
+          },
+          {
+            id: 's3',
+            name: 'Ученик 3',
+            grade: '10 класс',
+            goal: 'Тригонометрия и стереометрия',
+            initials: 'У3',
+            color: 'bg-amber-100 text-amber-700',
+            callLink: 'https://telemost.yandex.ru/j/matklass-103',
+            nextLesson: {
+              date: '2026-11-29',
+              time: '12:00',
+              subject: 'Геометрия',
+              topic: 'Сечения многогранников'
+            }
+          }
+        ],
+        assignments: [
+          {
+            id: 'a1',
+            studentId: 's1',
+            subject: 'Алгебра',
+            title: 'Квадратные уравнения через дискриминант',
+            description: 'Решить уравнения:\n1) 2x² - 5x + 2 = 0\n2) x² + 6x + 9 = 0\n3) 3x² - 7x - 6 = 0\nЗапиши корни и проверку по теореме Виета.',
+            dueDate: '2026-11-27',
+            status: 'submitted', // 'new' | 'submitted' | 'checked' | 'revision'
+            studentAnswer: '1) D = 25 - 16 = 9, x₁ = 2, x₂ = 0.5\n2) (x + 3)² = 0, x = -3\n3) D = 49 + 72 = 121, x₁ = 3, x₂ = -2/3',
+            studentPhotoName: 'tetrad_algebra_str12.jpg',
+            studentPhotoData: null,
+            teacherFeedback: '',
+            grade: ''
+          },
+          {
+            id: 'a2',
+            studentId: 's1',
+            subject: 'Геометрия',
+            title: 'Площадь трапеции и теорема Пифагора',
+            description: 'В равнобедренной трапеции основания равны 10 см и 22 см, а боковая сторона — 10 см. Найди высоту и площадь трапеции. Сделай чертёж с обозначениями.',
+            dueDate: '2026-11-29',
+            status: 'new',
+            studentAnswer: '',
+            studentPhotoName: '',
+            studentPhotoData: null,
+            teacherFeedback: '',
+            grade: ''
+          },
+          {
+            id: 'a3',
+            studentId: 's1',
+            subject: 'Алгебра',
+            title: 'Рациональные дроби — сокращение',
+            description: 'Упростить выражения №142 (а, б, в) и указать ОДЗ для каждого примера.',
+            dueDate: '2026-11-24',
+            status: 'checked',
+            studentAnswer: 'а) (x - 2)/(x + 2), ОДЗ: x ≠ ±2\nб) 3a/(a - 1), ОДЗ: a ≠ 1, a ≠ 0\nв) 1/(y + 5), ОДЗ: y ≠ ±5',
+            studentPhotoName: 'drobi_dz.jpg',
+            studentPhotoData: null,
+            teacherFeedback: 'Отличная работа! Все ОДЗ указаны верно, сокращение без ошибок.',
+            grade: '5'
+          },
+          {
+            id: 'a4',
+            studentId: 's2',
+            subject: 'Геометрия',
+            title: 'Задачи ОГЭ №15–17: окружность и вписанные углы',
+            description: 'Решить вариант №4 (задания 15, 16, 17). В №16 обрати внимание на свойство касательной и радиуса.',
+            dueDate: '2026-11-27',
+            status: 'submitted',
+            studentAnswer: '№15: ∠ABC = 42°\n№16: R = 6 см (по т. Пифагора из треугольника с касательной)\n№17: S = 48',
+            studentPhotoName: 'oge_geom_var4.jpg',
+            studentPhotoData: null,
+            teacherFeedback: '',
+            grade: ''
+          },
+          {
+            id: 'a5',
+            studentId: 's3',
+            subject: 'Алгебра',
+            title: 'Тригонометрические тождества',
+            description: 'Доказать тождества и вычислить sin(2α), если cos(α) = -3/5 и α ∈ (π/2; π).',
+            dueDate: '2026-11-28',
+            status: 'revision',
+            studentAnswer: 'sin(α) = -4/5, sin(2α) = 24/25',
+            studentPhotoName: '',
+            studentPhotoData: null,
+            teacherFeedback: 'Проверь знак sin(α) во второй четверти! Во второй четверти синус положительный, значит знак sin(2α) поменяется.',
+            grade: 'На доработку'
+          }
+        ],
+        messages: {
+          s1: [
+            { id: 'm1', sender: 'teacher', text: 'Привет! Напоминаю, что к следующему уроку нужно решить 3 квадратных уравнения и прикрепить ответы в разделе «Задания».', time: 'Вчера, 18:10' },
+            { id: 'm2', sender: 'student', text: 'Здравствуйте! Я решил уравнения, только в третьем сначала ошибся со знаком перед 6, потом пересчитал. Отправил на проверку!', time: 'Сегодня, 15:40' }
+          ],
+          s2: [
+            { id: 'm3', sender: 'teacher', text: 'Добрый день! Выложила вариант №4 по геометрии ОГЭ. Если в №16 будет сложно, напиши — дам подсказку.', time: 'Вчера, 19:00' },
+            { id: 'm4', sender: 'student', text: 'Готово, отправил ответы по варианту №4!', time: 'Сегодня, 17:15' }
+          ],
+          s3: [
+            { id: 'm5', sender: 'teacher', text: 'Посмотрела тригонометрию — оставила комментарий в задании. Поправь знак синуса во 2-й четверти.', time: 'Сегодня, 14:20' }
+          ]
+        }
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // ignore storage errors
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      let state = loadState();
+
+      function ensureStudentLessons() {
+        state.students.forEach(st => {
+          if (!Array.isArray(st.lessons)) {
+            st.lessons = st.nextLesson
+              ? [{
+                  id: 'l_' + st.id + '_1',
+                  date: st.nextLesson.date,
+                  time: st.nextLesson.time,
+                  subject: st.nextLesson.subject,
+                  topic: st.nextLesson.topic,
+                  link: st.callLink || 'https://telemost.yandex.ru/j/matklass-lesson'
+                }]
+              : [];
+          }
+        });
+      }
+      ensureStudentLessons();
+
+      function getSortedLessons(student) {
+        const list = Array.isArray(student.lessons) ? [...student.lessons] : [];
+        return list.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+      }
+
+      function getNextLesson(student) {
+        const sorted = getSortedLessons(student);
+        return sorted[0] || null;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore quota/sandbox errors
+        }
+      }
+
+      // Utilities
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDateRu(isoDate) {
+        if (!isoDate) return 'Без срока';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+        const m = parseInt(parts[1], 10) - 1;
+        return `${parseInt(parts[2], 10)} ${months[m] || parts[1]}`;
+      }
+
+      function getNowTimeStr() {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `Сегодня, ${hh}:${mm}`;
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+        el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto animate-fade-up`;
+        el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        lucide.createIcons({ nodes: [el] });
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 250);
+        }, 2800);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(successMsg || 'Скопировано');
+          }).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || 'Скопировано');
+        } catch (e) {
+          showToast('Не удалось скопировать ссылку', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function getActiveStudent() {
+        return state.students.find(s => s.id === state.activeStudentId) || state.students[0];
+      }
+
+      function statusBadge(status) {
+        const map = {
+          new: { label: 'Новое', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
+          submitted: { label: 'На проверке', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+          checked: { label: 'Проверено', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+          revision: { label: 'На доработку', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+        };
+        const item = map[status] || map.new;
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${item.cls}">${item.label}</span>`;
+      }
+
+      function subjectBadge(subject) {
+        const cls = subject === 'Алгебра'
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : subject === 'Геометрия'
+          ? 'bg-violet-50 text-violet-700 border-violet-200'
+          : 'bg-sky-50 text-sky-700 border-sky-200';
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${cls}">${escapeHtml(subject)}</span>`;
+      }
+
+      // Modal Helpers
+      function openModal(html) {
+        const backdrop = document.getElementById('modal-backdrop');
+        const content = document.getElementById('modal-content');
+        content.innerHTML = html;
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        lucide.createIcons({ nodes: [content] });
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        const content = document.getElementById('modal-content');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+        content.className = 'bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden animate-fade-up my-auto';
+      }
+
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      // Render Functions
+      function renderAll() {
+        renderHeader();
+        renderSidebar();
+        renderActiveHeaderAndTabs();
+        renderMainView();
+        lucide.createIcons();
+      }
+
+      function renderHeader() {
+        const tBtn = document.getElementById('role-teacher-btn');
+        const sBtn = document.getElementById('role-student-btn');
+        if (state.role === 'teacher') {
+          tBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm';
+          sBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        } else {
+          sBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm';
+          tBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        }
+      }
+
+      function renderSidebar() {
+        const student = getActiveStudent();
+        const profileCard = document.getElementById('sidebar-profile-card');
+        const totalPending = state.assignments.filter(a => a.status === 'submitted').length;
+
+        if (state.role === 'teacher') {
+          profileCard.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shrink-0">П</div>
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-900 text-sm truncate">Кабинет преподавателя</div>
+                <div class="text-xs text-slate-500">Алгебра · Геометрия</div>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-center">
+              <div class="bg-slate-50 rounded-xl p-2">
+                <div class="text-lg font-bold text-slate-900">${state.students.length}</div>
+                <div class="text-[11px] text-slate-500">Учеников</div>
+              </div>
+              <div class="bg-amber-50 rounded-xl p-2">
+                <div class="text-lg font-bold text-amber-700">${totalPending}</div>
+                <div class="text-[11px] text-amber-700">На проверке</div>
+              </div>
+            </div>
+          `;
+          document.getElementById('students-panel-title').textContent = 'Мои ученики';
+          document.getElementById('add-student-btn').classList.remove('hidden');
+        } else {
+          const myTasks = state.assignments.filter(a => a.studentId === student.id);
+          const myTodo = myTasks.filter(a => a.status === 'new' || a.status === 'revision').length;
+          const myDone = myTasks.filter(a => a.status === 'checked').length;
+          profileCard.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl ${student.color} flex items-center justify-center font-bold text-base shrink-0">${escapeHtml(student.initials)}</div>
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-900 text-sm truncate">${escapeHtml(student.name)}</div>
+                <div class="text-xs text-slate-500 truncate">${escapeHtml(student.grade)}</div>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-center">
+              <div class="bg-indigo-50 rounded-xl p-2">
+                <div class="text-lg font-bold text-indigo-700">${myTodo}</div>
+                <div class="text-[11px] text-indigo-700">Нужно решить</div>
+              </div>
+              <div class="bg-emerald-50 rounded-xl p-2">
+                <div class="text-lg font-bold text-emerald-700">${myDone}</div>
+                <div class="text-[11px] text-emerald-700">Проверено</div>
+              </div>
+            </div>
+          `;
+          document.getElementById('students-panel-title').textContent = 'Переключить ученика (демо)';
+          document.getElementById('add-student-btn').classList.add('hidden');
+        }
+
+        // Students List
+        const listEl = document.getElementById('students-list');
+        listEl.innerHTML = state.students.map(s => {
+          const isActive = s.id === student.id;
+          const pendingCount = state.assignments.filter(a => a.studentId === s.id && a.status === 'submitted').length;
+          const todoCount = state.assignments.filter(a => a.studentId === s.id && (a.status === 'new' || a.status === 'revision')).length;
+          const badgeNum = state.role === 'teacher' ? pendingCount : todoCount;
+          const badgeColor = state.role === 'teacher' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-700';
+
+          return `
+            <button data-select-student="${s.id}" type="button" class="shrink-0 lg:w-full text-left p-2.5 rounded-xl border transition-all flex items-center gap-2.5 ${
+              isActive
+                ? 'bg-indigo-50/80 border-indigo-300 shadow-xs'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+            }">
+              <div class="w-9 h-9 rounded-xl ${s.color} flex items-center justify-center font-semibold text-xs shrink-0">
+                ${escapeHtml(s.initials)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(s.name)}</div>
+                <div class="text-xs text-slate-500 truncate">${escapeHtml(s.grade)}</div>
+              </div>
+              ${badgeNum > 0 ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full ${badgeColor}">${badgeNum}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        // Next Lesson Card
+        const nextCard = document.getElementById('next-lesson-card');
+        const nl = getNextLesson(student);
+        if (nl) {
+          nextCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium uppercase tracking-wider text-indigo-100">Ближайший созвон</span>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full truncate">${escapeHtml(nl.subject)}</span>
+            </div>
+            <div>
+              <div class="text-lg font-bold">${formatDateRu(nl.date)}, ${escapeHtml(nl.time)}</div>
+              <div class="text-xs text-indigo-100 mt-0.5 line-clamp-2">${escapeHtml(nl.topic)}</div>
+            </div>
+            <button id="sidebar-join-call-btn" data-join-lesson-id="${nl.id}" type="button" class="w-full bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm">
+              <i data-lucide="video" class="w-4 h-4"></i>
+              <span>Войти в урок с доской</span>
+            </button>
+          `;
+        } else {
+          nextCard.innerHTML = `
+            <div class="text-xs font-medium uppercase tracking-wider text-indigo-100">Ближайший созвон</div>
+            <div class="text-sm text-indigo-100">Созвонов пока не запланировано</div>
+            ${state.role === 'teacher' ? `
+              <button data-add-lesson type="button" class="w-full bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Добавить созвон</span>
+              </button>
+            ` : ''}
+          `;
+        }
+      }
+
+      function renderActiveHeaderAndTabs() {
+        const student = getActiveStudent();
+        const headerEl = document.getElementById('active-student-header');
+        headerEl.innerHTML = `
+          <div class="w-10 h-10 rounded-xl ${student.color} flex items-center justify-center font-bold text-sm shrink-0">
+            ${escapeHtml(student.initials)}
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-bold text-slate-900 text-base truncate">${escapeHtml(student.name)}</h1>
+              <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${escapeHtml(student.grade)}</span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">${escapeHtml(student.goal)}</p>
+          </div>
+        `;
+
+        // Tabs styling
+        ['assignments', 'chat', 'schedule', 'help'].forEach(tab => {
+          const btn = document.getElementById(`tab-${tab}`);
+          if (state.activeTab === tab) {
+            btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm';
+          } else {
+            btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+          }
+        });
+
+        // Badges
+        const studentAssignments = state.assignments.filter(a => a.studentId === student.id);
+        const count = state.role === 'teacher'
+          ? studentAssignments.filter(a => a.status === 'submitted').length
+          : studentAssignments.filter(a => a.status === 'new' || a.status === 'revision').length;
+        const badgeA = document.getElementById('badge-assignments');
+        if (count > 0) {
+          badgeA.textContent = String(count);
+          badgeA.className = `text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${state.role === 'teacher' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-700'}`;
+        } else {
+          badgeA.className = 'hidden';
+        }
+
+        const msgs = state.messages[student.id] || [];
+        const badgeC = document.getElementById('badge-chat');
+        if (msgs.length > 0) {
+          badgeC.textContent = String(msgs.length);
+          badgeC.className = 'text-[11px] px-1.5 py-0.5 rounded-full font-semibold bg-slate-200 text-slate-700';
+        } else {
+          badgeC.className = 'hidden';
+        }
+      }
+
+      function renderMainView() {
+        const container = document.getElementById('main-view');
+        if (state.activeTab === 'assignments') {
+          renderAssignmentsView(container);
+        } else if (state.activeTab === 'chat') {
+          renderChatView(container);
+        } else if (state.activeTab === 'schedule') {
+          renderScheduleView(container);
+        } else {
+          renderHelpView(container);
+        }
+      }
+
+      function renderAssignmentsView(container) {
+        const student = getActiveStudent();
+        let list = state.assignments.filter(a => a.studentId === student.id);
+        if (state.assignmentFilter !== 'all') {
+          list = list.filter(a => a.status === state.assignmentFilter);
+        }
+        if (state.subjectFilter !== 'all') {
+          list = list.filter(a => a.subject === state.subjectFilter);
+        }
+
+        const filterPills = [
+          { id: 'all', label: 'Все' },
+          { id: 'submitted', label: 'На проверке' },
+          { id: 'new', label: 'Новые' },
+          { id: 'revision', label: 'На доработку' },
+          { id: 'checked', label: 'Проверено' }
+        ];
+
+        const subjectPills = [
+          { id: 'all', label: 'Все предметы' },
+          { id: 'Алгебра', label: 'Алгебра' },
+          { id: 'Геометрия', label: 'Геометрия' }
+        ];
+
+        container.innerHTML = `
+          <!-- Controls Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${filterPills.map(p => `
+                <button data-filter-status="${p.id}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
+                  state.assignmentFilter === p.id
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }">${p.label}</button>
+              `).join('')}
+              <span class="hidden sm:inline-block w-px h-5 bg-slate-200 mx-1"></span>
+              ${subjectPills.map(sp => `
+                <button data-filter-subject="${sp.id}" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
+                  state.subjectFilter === sp.id
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }">${sp.label}</button>
+              `).join('')}
+            </div>
+
+            ${state.role === 'teacher' ? `
+              <button id="create-assignment-btn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors shrink-0">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Дать задание</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Assignments List -->
+          <div class="flex flex-col gap-3">
+            ${list.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="book-open" class="w-6 h-6"></i>
+                </div>
+                <div class="font-semibold text-slate-700">Заданий по этому фильтру пока нет</div>
+                <p class="text-xs text-slate-500 mt-1">${state.role === 'teacher' ? 'Нажмите «Дать задание», чтобы назначить новую работу.' : 'Попробуйте выбрать другой фильтр или загляните позже.'}</p>
+              </div>
+            ` : list.map(a => renderAssignmentCard(a)).join('')}
+          </div>
+        `;
+      }
+
+      function renderAssignmentCard(a) {
+        const isTeacher = state.role === 'teacher';
+        const actionBtn = isTeacher
+          ? (a.status === 'submitted'
+              ? `<button data-open-check="${a.id}" type="button" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="check-square" class="w-4 h-4"></i>
+                  <span>Проверить работу</span>
+                </button>`
+              : `<button data-open-check="${a.id}" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>${a.status === 'checked' ? 'Изменить оценку' : 'Открыть'}</span>
+                </button>`)
+          : (a.status === 'new' || a.status === 'revision'
+              ? `<button data-open-submit="${a.id}" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="upload" class="w-4 h-4"></i>
+                  <span>${a.status === 'revision' ? 'Отправить исправление' : 'Сдать решение'}</span>
+                </button>`
+              : `<button data-open-submit="${a.id}" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  <span>Посмотреть ответ</span>
+                </button>`);
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:border-slate-300 transition-colors flex flex-col gap-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                ${subjectBadge(a.subject)}
+                ${statusBadge(a.status)}
+                ${a.grade ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">Оценка: ${escapeHtml(a.grade)}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-500 flex items-center gap-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                <span>Срок: ${formatDateRu(a.dueDate)}</span>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">${escapeHtml(a.title)}</h3>
+              <p class="text-sm text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed">${escapeHtml(a.description)}</p>
+              ${Array.isArray(a.teacherFiles) && a.teacherFiles.length > 0 ? `
+                <div class="mt-3 flex flex-col gap-2">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Файлы к заданию</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${a.teacherFiles.map(f => {
+                      const ext = (f.name.split('.').pop() || '').toLowerCase();
+                      const isImg = f.type && f.type.startsWith('image/');
+                      const isPdf = ext === 'pdf';
+                      const isDoc = ext === 'doc' || ext === 'docx';
+                      const icon = isImg ? 'image' : isPdf ? 'file-text' : isDoc ? 'file-type-2' : 'paperclip';
+                      const badgeCls = isPdf
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : isDoc
+                        ? 'bg-blue-50 text-blue-700 border-blue-200'
+                        : 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                      return `
+                        <div class="flex flex-col gap-1.5">
+                          <a ${f.dataUrl ? `href="${f.dataUrl}" download="${escapeHtml(f.name)}"` : 'href="javascript:void(0)"'} class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium ${badgeCls} hover:opacity-90 transition-opacity">
+                            <i data-lucide="${icon}" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="truncate max-w-[200px]">${escapeHtml(f.name)}</span>
+                            ${f.sizeLabel ? `<span class="text-[10px] opacity-75">(${escapeHtml(f.sizeLabel)})</span>` : ''}
+                            ${f.dataUrl ? '<i data-lucide="download" class="w-3.5 h-3.5 shrink-0 opacity-75"></i>' : ''}
+                          </a>
+                          ${isImg && f.dataUrl ? `<img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" class="max-h-44 rounded-lg border border-slate-200 object-contain bg-white self-start" />` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            ${a.studentAnswer || a.studentPhotoName ? `
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                <div class="text-xs font-semibold text-slate-500 mb-1 flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                  <span>Решение ученика</span>
+                </div>
+                ${a.studentAnswer ? `<div class="text-sm text-slate-800 whitespace-pre-line font-mono text-xs sm:text-sm">${escapeHtml(a.studentAnswer)}</div>` : ''}
+                ${a.studentPhotoData ? `
+                  <div class="mt-2">
+                    <img src="${a.studentPhotoData}" alt="Фото решения" class="max-h-48 rounded-lg border border-slate-200 object-contain bg-white" />
+                  </div>
+                ` : a.studentPhotoName ? `
+                  <div class="mt-2 inline-flex items-center gap-1.5 text-xs text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                    <span>${escapeHtml(a.studentPhotoName)}</span>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            ${a.teacherFeedback ? `
+              <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200/80">
+                <div class="text-xs font-semibold text-emerald-800 mb-1 flex items-center gap-1.5">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>Комментарий преподавателя</span>
+                </div>
+                <div class="text-sm text-emerald-950">${escapeHtml(a.teacherFeedback)}</div>
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+              <button data-discuss-assignment="${a.id}" type="button" class="text-xs font-medium text-slate-500 hover:text-indigo-600 flex items-center gap-1 transition-colors">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>Обсудить в чате</span>
+              </button>
+              ${actionBtn}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderChatView(container) {
+        const student = getActiveStudent();
+        const msgs = state.messages[student.id] || [];
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[540px] overflow-hidden">
+            <!-- Chat Messages -->
+            <div id="chat-messages-scroll" class="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col gap-3 custom-scroll bg-slate-50/50">
+              ${msgs.length === 0 ? `
+                <div class="m-auto text-center text-slate-400 text-sm">Сообщений пока нет. Напишите первым!</div>
+              ` : msgs.map(m => {
+                const isOwn = m.sender === state.role;
+                const senderLabel = m.sender === 'teacher' ? 'Преподаватель' : student.name;
+                return `
+                  <div class="flex flex-col ${isOwn ? 'items-end' : 'items-start'}">
+                    <div class="text-[11px] text-slate-400 mb-1 px-1">${escapeHtml(senderLabel)} · ${escapeHtml(m.time)}</div>
+                    <div class="max-w-[85%] sm:max-w-[75%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-line shadow-xs ${
+                      isOwn
+                        ? 'bg-indigo-600 text-white rounded-br-md'
+                        : 'bg-white text-slate-800 border border-slate-200 rounded-bl-md'
+                    }">${escapeHtml(m.text)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Math Symbol & Exponent Quick Bar -->
+            ${renderMathToolbar('chat-input', false)}
+
+            <!-- Chat Input -->
+            <form id="chat-form" class="p-3 bg-white flex items-end gap-2">
+              <textarea id="chat-input" rows="1" placeholder="Написать сообщение (${state.role === 'teacher' ? 'от имени преподавателя' : 'от имени ученика'})..." class="flex-1 resize-none rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-1.5 transition-colors shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Отправить</span>
+              </button>
+            </form>
+          </div>
+        `;
+
+        const scrollEl = document.getElementById('chat-messages-scroll');
+        if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+      }
+
+      function renderScheduleView(container) {
+        const student = getActiveStudent();
+        const lessons = getSortedLessons(student);
+
+        container.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Расписание созвонов</h2>
+              <p class="text-xs text-slate-500">Запланированные онлайн-уроки для: ${escapeHtml(student.name)}</p>
+            </div>
+            ${state.role === 'teacher' ? `
+              <button data-add-lesson type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors shrink-0">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                <span>Добавить созвон</span>
+              </button>
+            ` : ''}
+          </div>
+
+          ${lessons.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="calendar" class="w-6 h-6"></i>
+              </div>
+              <div class="font-semibold text-slate-700">Запланированных созвонов пока нет</div>
+              <p class="text-xs text-slate-500 mt-1">${state.role === 'teacher' ? 'Нажмите «Добавить созвон», чтобы назначить новый урок и указать время.' : 'Когда преподаватель назначит урок, он появится здесь.'}</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${lessons.map((l, idx) => `
+                <div class="bg-white rounded-2xl border ${idx === 0 ? 'border-indigo-200 ring-1 ring-indigo-100' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                      <span class="text-xs font-semibold uppercase tracking-wider ${idx === 0 ? 'text-indigo-600' : 'text-slate-400'}">${idx === 0 ? 'Ближайший урок' : 'Запланирован'}</span>
+                      ${subjectBadge(l.subject)}
+                    </div>
+                    <div class="text-xl font-bold text-slate-900">${formatDateRu(l.date)} в ${escapeHtml(l.time)}</div>
+                    <p class="text-sm font-medium text-slate-700 mt-1">${escapeHtml(l.topic)}</p>
+
+                    <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-[11px] text-slate-500">Ссылка (Яндекс Телемост)</div>
+                        <div class="text-xs font-mono text-slate-800 truncate">${escapeHtml(l.link || student.callLink)}</div>
+                      </div>
+                      <button data-copy-lesson-link="${escapeHtml(l.link || student.callLink)}" type="button" class="text-xs font-medium text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg shrink-0 transition-colors">
+                        Копировать
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button data-join-lesson-id="${l.id}" type="button" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2 px-3.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                      <i data-lucide="video" class="w-4 h-4"></i>
+                      <span>Войти с доской</span>
+                    </button>
+                    ${state.role === 'teacher' ? `
+                      <button data-edit-lesson-id="${l.id}" type="button" title="Изменить созвон" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium py-2 px-3 rounded-xl flex items-center gap-1 transition-colors">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Изменить</span>
+                      </button>
+                      <button data-delete-lesson-id="${l.id}" type="button" title="Удалить созвон" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-2 rounded-xl transition-colors">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+      }
+
+      const WELCOME_KEY = 'matklass_welcome_seen_v1';
+      let helpAudience = null; // null = follow state.role, or 'teacher' | 'student'
+      let openFaqIndex = 0;
+      let welcomeRole = 'teacher';
+
+      function hasSeenWelcome() {
+        try {
+          return localStorage.getItem(WELCOME_KEY) === '1';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function markWelcomeSeen() {
+        try {
+          localStorage.setItem(WELCOME_KEY, '1');
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function openWelcomeModal(initialRole) {
+        welcomeRole = initialRole || state.role || 'teacher';
+        const steps = welcomeRole === 'teacher'
+          ? [
+              { num: '1', title: 'Выдайте задание', svg: getHelpSvg('give-task'), text: 'Добавьте условие, степени одной кнопкой (², ³, aⁿ) и файлы PDF, Word или фото.' },
+              { num: '2', title: 'Проверьте решение', svg: getHelpSvg('check-task'), text: 'Посмотрите фото тетради ученика, поставьте оценку и оставьте комментарий.' },
+              { num: '3', title: 'Созвон и доска', svg: getHelpSvg('board'), text: 'Назначайте созвоны в Яндекс Телемосте и чертите фигуры с подписями на доске.' }
+            ]
+          : [
+              { num: '1', title: 'Сдайте домашку', svg: getHelpSvg('student-submit'), text: 'Напишите ответ или прикрепите фото тетради прямо в карточке задания.' },
+              { num: '2', title: 'Спросите в чате', svg: getHelpSvg('chat'), text: 'Обсуждайте сложные задачи с преподавателем — символы и степени под рукой.' },
+              { num: '3', title: 'Зайдите на урок', svg: getHelpSvg('board'), text: 'Время ближайшего урока всегда слева, а на доске можно рисовать и писать текст.' }
+            ];
+
+        const content = document.getElementById('modal-content');
+        content.className = 'bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden animate-fade-up my-auto';
+        openModal(`
+          <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-bold text-base sm:text-lg leading-tight">Добро пожаловать в МатКласс!</h2>
+                <p class="text-xs text-indigo-100 mt-0.5">Быстрое знакомство за 30 секунд — выберите, кто вы</p>
+              </div>
+            </div>
+            <button data-welcome-close type="button" class="text-white/80 hover:text-white p-1 shrink-0" title="Закрыть"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="p-5 flex flex-col gap-4 max-h-[82vh] overflow-y-auto custom-scroll">
+            <!-- Role picker -->
+            <div class="flex items-center justify-center">
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button data-welcome-role="teacher" type="button" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${welcomeRole === 'teacher' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                  <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                  <span>Я преподаватель</span>
+                </button>
+                <button data-welcome-role="student" type="button" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${welcomeRole === 'student' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                  <span>Я ученик</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3 Visual Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${steps.map(st => `
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3 flex flex-col gap-2.5">
+                  ${st.svg}
+                  <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${st.num}</span>
+                    <div>
+                      <div class="font-bold text-slate-900 text-xs sm:text-sm">${st.title}</div>
+                      <p class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-relaxed">${st.text}</p>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Footer CTAs -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100">
+              <button data-welcome-full-help type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-700 flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-indigo-50 transition-colors">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+                <span>Открыть подробную помощь и частые вопросы</span>
+              </button>
+              <button data-welcome-start type="button" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors">
+                <span>Понятно, перейти к работе</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `);
+      }
+
+      function getHelpSvg(kind) {
+        if (kind === 'give-task') {
+          return `
+            <svg viewBox="0 0 260 118" class="w-full h-28 rounded-xl bg-indigo-50/70 border border-indigo-100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="14" width="232" height="90" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+              <rect x="26" y="26" width="84" height="10" rx="5" fill="#1E293B"/>
+              <rect x="26" y="44" width="144" height="22" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+              <text x="34" y="59" fill="#334155" font-size="11" font-family="Inter, sans-serif" font-weight="600">5³ + (√2)⁴ = ?</text>
+              <rect x="176" y="44" width="24" height="22" rx="6" fill="#EEF2FF" stroke="#A5B4FC"/>
+              <text x="184" y="59" fill="#4338CA" font-size="11" font-family="Inter, sans-serif" font-weight="700">aⁿ</text>
+              <rect x="206" y="44" width="28" height="22" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+              <text x="211" y="58" fill="#BE123C" font-size="9" font-family="Inter, sans-serif" font-weight="700">PDF</text>
+              <rect x="26" y="75" width="118" height="18" rx="9" fill="#4F46E5"/>
+              <text x="45" y="87" fill="#FFFFFF" font-size="9.5" font-family="Inter, sans-serif" font-weight="600">+ Выдать задание</text>
+            </svg>`;
+        }
+        if (kind === 'check-task') {
+          return `
+            <svg viewBox="0 0 260 118" class="w-full h-28 rounded-xl bg-emerald-50/70 border border-emerald-100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="14" width="232" height="90" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+              <rect x="26" y="24" width="76" height="48" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+              <path d="M36 58 L50 44 L62 54 L74 40 L92 58" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="44" cy="36" r="4" fill="#94A3B8"/>
+              <text x="38" y="68" fill="#64748B" font-size="8" font-family="Inter, sans-serif">Фото тетради</text>
+              <rect x="114" y="26" width="26" height="22" rx="7" fill="#10B981"/>
+              <text x="123" y="41" fill="#FFFFFF" font-size="12" font-family="Inter, sans-serif" font-weight="700">5</text>
+              <rect x="146" y="26" width="26" height="22" rx="7" fill="#F1F5F9" stroke="#CBD5E1"/>
+              <text x="155" y="41" fill="#475569" font-size="11" font-family="Inter, sans-serif" font-weight="600">4</text>
+              <rect x="178" y="26" width="56" height="22" rx="7" fill="#FEF2F2" stroke="#FECACA"/>
+              <text x="184" y="40" fill="#BE123C" font-size="8.5" font-family="Inter, sans-serif" font-weight="600">Доработать</text>
+              <rect x="114" y="56" width="120" height="36" rx="8" fill="#ECFDF5" stroke="#A7F3D0"/>
+              <text x="122" y="71" fill="#065F46" font-size="9" font-family="Inter, sans-serif" font-weight="600">Отлично! ОДЗ верно ✓</text>
+              <rect x="122" y="78" width="64" height="5" rx="2.5" fill="#6EE7B7"/>
+            </svg>`;
+        }
+        if (kind === 'board') {
+          return `
+            <svg viewBox="0 0 260 118" class="w-full h-28 rounded-xl bg-violet-50/70 border border-violet-100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="helpGrid" width="14" height="14" patternUnits="userSpaceOnUse">
+                  <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect x="14" y="14" width="232" height="90" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+              <rect x="15" y="15" width="230" height="88" rx="11" fill="url(#helpGrid)"/>
+              <polygon points="56,84 56,34 136,84" fill="#EEF2FF" fill-opacity="0.6" stroke="#4F46E5" stroke-width="2.2" stroke-linejoin="round"/>
+              <polyline points="56,72 68,72 68,84" fill="none" stroke="#4F46E5" stroke-width="1.6"/>
+              <rect x="24" y="50" width="28" height="16" rx="4" fill="#FFFFFF" stroke="#818CF8" stroke-dasharray="2 2"/>
+              <text x="28" y="61" fill="#1E293B" font-size="9.5" font-family="Inter, sans-serif" font-weight="700">6 см</text>
+              <rect x="82" y="86" width="28" height="15" rx="4" fill="#FFFFFF" stroke="#818CF8" stroke-dasharray="2 2"/>
+              <text x="86" y="96" fill="#1E293B" font-size="9.5" font-family="Inter, sans-serif" font-weight="700">8 см</text>
+              <rect x="156" y="26" width="78" height="22" rx="7" fill="#4F46E5"/>
+              <text x="166" y="40" fill="#FFFFFF" font-size="9.5" font-family="Inter, sans-serif" font-weight="600">Фигуры ▾</text>
+              <rect x="156" y="54" width="78" height="22" rx="7" fill="#F8FAFC" stroke="#CBD5E1"/>
+              <text x="171" y="68" fill="#334155" font-size="9.5" font-family="Inter, sans-serif" font-weight="600">T  Текст</text>
+            </svg>`;
+        }
+        if (kind === 'student-submit') {
+          return `
+            <svg viewBox="0 0 260 118" class="w-full h-28 rounded-xl bg-sky-50/70 border border-sky-100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="14" width="232" height="90" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+              <rect x="26" y="24" width="124" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+              <text x="34" y="38" fill="#334155" font-size="9.5" font-family="Inter, sans-serif" font-weight="600">x₁ = 2, x₂ = 0.5</text>
+              <text x="34" y="51" fill="#64748B" font-size="8.5" font-family="Inter, sans-serif">D = 25 - 16 = 9</text>
+              <rect x="158" y="24" width="76" height="34" rx="8" fill="#EEF2FF" stroke="#A5B4FC" stroke-dasharray="3 2"/>
+              <text x="171" y="44" fill="#4338CA" font-size="9.5" font-family="Inter, sans-serif" font-weight="600">📷 Фото</text>
+              <rect x="26" y="68" width="208" height="24" rx="8" fill="#4F46E5"/>
+              <text x="76" y="83" fill="#FFFFFF" font-size="10" font-family="Inter, sans-serif" font-weight="600">Отправить на проверку</text>
+            </svg>`;
+        }
+        return `
+          <svg viewBox="0 0 260 118" class="w-full h-28 rounded-xl bg-amber-50/70 border border-amber-100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="14" width="232" height="90" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+            <rect x="26" y="26" width="136" height="24" rx="10" fill="#F1F5F9"/>
+            <text x="36" y="41" fill="#334155" font-size="9.5" font-family="Inter, sans-serif">Подскажите по №2?</text>
+            <rect x="96" y="56" width="138" height="26" rx="10" fill="#4F46E5"/>
+            <text x="108" y="72" fill="#FFFFFF" font-size="9.5" font-family="Inter, sans-serif">Проверь знак в (x-3)²</text>
+            <rect x="26" y="88" width="24" height="10" rx="4" fill="#EEF2FF"/>
+            <rect x="54" y="88" width="24" height="10" rx="4" fill="#EEF2FF"/>
+            <rect x="82" y="88" width="24" height="10" rx="4" fill="#EEF2FF"/>
+          </svg>`;
+      }
+
+      function renderHelpView(container) {
+        const mode = helpAudience || state.role;
+
+        const teacherSteps = [
+          {
+            num: '1',
+            title: 'Дать задание и прикрепить файлы',
+            svg: getHelpSvg('give-task'),
+            text: 'Выберите ученика слева, откройте «Задания» и нажмите «Дать задание». Можно прикрепить PDF, Word или фото, а степени писать одной кнопкой (², ³, aⁿ).'
+          },
+          {
+            num: '2',
+            title: 'Проверить работу за минуту',
+            svg: getHelpSvg('check-task'),
+            text: 'Когда ученик сдаст решение, рядом с его именем появится жёлтый значок. Нажмите «Проверить работу», посмотрите фото тетради, поставьте оценку и напишите комментарий.'
+          },
+          {
+            num: '3',
+            title: 'Назначить созвон и рисовать на доске',
+            svg: getHelpSvg('board'),
+            text: 'Во вкладке «Созвоны» нажмите «Добавить созвон», укажите время и ссылку на Яндекс Телемост. На доске выбирайте готовые фигуры и подписывайте стороны инструментом «Текст».'
+          }
+        ];
+
+        const studentSteps = [
+          {
+            num: '1',
+            title: 'Сдать домашнее задание',
+            svg: getHelpSvg('student-submit'),
+            text: 'Откройте вкладку «Задания», нажмите «Сдать решение» — напишите ответ текстом или просто прикрепите фото тетради с телефона/ПК и нажмите «Отправить на проверку».'
+          },
+          {
+            num: '2',
+            title: 'Задать вопрос в чате',
+            svg: getHelpSvg('chat'),
+            text: 'Если задача не получается, нажмите «Обсудить в чате» под заданием. Над полем ввода есть кнопки степеней и корней — не нужно искать их на клавиатуре.'
+          },
+          {
+            num: '3',
+            title: 'Подключиться к уроку с доской',
+            svg: getHelpSvg('board'),
+            text: 'В фиолетовой карточке слева всегда видно время ближайшего урока. Нажмите «Войти в урок с доской», а ссылку на Яндекс Телемост можно скопировать во вкладке «Созвоны».'
+          }
+        ];
+
+        const faqs = [
+          {
+            q: 'Как быстро написать степень (например, 5³ или (√2)⁴)?',
+            a: 'Над любым полем ввода есть кнопки ², ³, ⁴, ⁵, ⁿ — просто нажмите на нужную после числа или скобки. Для других степеней (например, 2⁻¹²) нажмите «aⁿ другая» и печатайте цифры с клавиатуры — пробел вернёт обычный шрифт.'
+          },
+          {
+            q: 'Как передвинуть или исправить цифру/текст на доске?',
+            a: 'Просто схватите готовую надпись на доске мышкой (или пальцем) и перетащите к нужной стороне фигуры. Двойной клик откроет надпись для редактирования, а крестик × при наведении удалит её.'
+          },
+          {
+            q: 'Какие файлы преподаватель может прикрепить к заданию?',
+            a: 'Любые PDF-документы, файлы Word (.doc и .docx), а также картинки и скриншоты. Картинки сразу видны в карточке задания, а документы ученик скачивает одним нажатием.'
+          },
+          {
+            q: 'Как одновременно говорить в Яндекс Телемосте и рисовать на доске?',
+            a: 'Откройте ссылку на Яндекс Телемост в соседней вкладке браузера (видео можно свернуть в маленькое окошко поверх экрана), а на этой вкладке оставьте открытой доску.'
+          },
+          {
+            q: 'Если я что-то случайно удалю или нарисую криво на доске?',
+            a: 'Нажмите кнопку «Назад» в верхней панели доски — она шаг за шагом отменяет и штрихи, и фигуры, и перемещение текста.'
+          }
+        ];
+
+        const steps = mode === 'teacher' ? teacherSteps : studentSteps;
+
+        container.innerHTML = `
+          <div class="flex flex-col gap-4">
+            <!-- Header & Audience Switch -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-bold text-slate-900 text-lg">Как пользоваться сайтом</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Короткая памятка в картинках — всё самое важное за 1 минуту</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                  <button data-help-mode="teacher" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${mode === 'teacher' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">Для преподавателя</button>
+                  <button data-help-mode="student" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${mode === 'student' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">Для ученика</button>
+                </div>
+                <button data-reopen-welcome type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+                  Окно приветствия
+                </button>
+              </div>
+            </div>
+
+            <!-- 3 Visual Step Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${steps.map(st => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
+                  ${st.svg}
+                  <div class="flex items-start gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${st.num}</span>
+                    <div>
+                      <h3 class="font-bold text-slate-900 text-sm leading-snug">${st.title}</h3>
+                      <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${st.text}</p>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Mini Cheat-Sheet for Math Input -->
+            <div class="bg-indigo-50/70 rounded-2xl border border-indigo-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">aⁿ</div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Шпаргалка по степеням и формулам</div>
+                  <div class="text-xs text-slate-600 mt-0.5">Наберите <span class="font-mono bg-white px-1.5 py-0.5 rounded border border-indigo-200 text-indigo-700">5</span> + кнопка <span class="font-mono bg-white px-1.5 py-0.5 rounded border border-indigo-200 text-indigo-700">³</span> → <strong>5³</strong> · Выделите текст и нажмите <span class="font-mono bg-white px-1.5 py-0.5 rounded border border-indigo-200 text-indigo-700">√()</span> → <strong>√(x+1)</strong></div>
+                </div>
+              </div>
+              <button data-help-try-board type="button" class="bg-white hover:bg-indigo-600 hover:text-white text-indigo-700 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors shrink-0">
+                Попробовать доску →
+              </button>
+            </div>
+
+            <!-- FAQ Accordion -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+              <h3 class="font-bold text-slate-900 text-base mb-3 flex items-center gap-2">
+                <i data-lucide="help-circle" class="w-4 h-4 text-indigo-600"></i>
+                <span>Частые вопросы</span>
+              </h3>
+              <div class="flex flex-col divide-y divide-slate-100">
+                ${faqs.map((item, idx) => {
+                  const isOpen = openFaqIndex === idx;
+                  return `
+                    <div class="py-2.5 first:pt-0 last:pb-0">
+                      <button data-faq-toggle="${idx}" type="button" class="w-full text-left flex items-center justify-between gap-3 py-1 group">
+                        <span class="text-sm font-semibold ${isOpen ? 'text-indigo-700' : 'text-slate-800 group-hover:text-indigo-600'} transition-colors">${item.q}</span>
+                        <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                      </button>
+                      ${isOpen ? `<p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed pr-6">${item.a}</p>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Modals for Workflows
+      let pendingTeacherFiles = [];
+
+      function formatFileSize(bytes) {
+        if (!bytes) return '';
+        if (bytes < 1024) return `${bytes} Б`;
+        if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} КБ`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+      }
+
+      function renderPendingTeacherFiles() {
+        const listEl = document.getElementById('teacher-files-list');
+        if (!listEl) return;
+        if (pendingTeacherFiles.length === 0) {
+          listEl.innerHTML = '';
+          return;
+        }
+        listEl.innerHTML = pendingTeacherFiles.map((f, idx) => `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-800">
+            <i data-lucide="${f.type && f.type.startsWith('image/') ? 'image' : 'file-text'}" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate max-w-[180px]">${escapeHtml(f.name)}</span>
+            <span class="text-[10px] text-indigo-500">${escapeHtml(f.sizeLabel)}</span>
+            <button data-remove-teacher-file="${idx}" type="button" class="text-indigo-400 hover:text-rose-600 ml-0.5" title="Убрать файл">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+        lucide.createIcons({ nodes: [listEl] });
+      }
+
+      function openCreateAssignmentModal() {
+        const student = getActiveStudent();
+        pendingTeacherFiles = [];
+        openModal(`
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-base">Новое задание для: ${escapeHtml(student.name)}</h3>
+            <button data-close-modal type="button" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="create-assignment-form" class="p-5 flex flex-col gap-4 max-h-[82vh] overflow-y-auto custom-scroll">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Предмет</label>
+                <select id="new-a-subject" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                  <option value="Алгебра">Алгебра</option>
+                  <option value="Геометрия">Геометрия</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Срок сдачи</label>
+                <input id="new-a-due" type="date" value="2026-11-30" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Тема задания</label>
+              <input id="new-a-title" type="text" required placeholder="Например: Системы линейных уравнений" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Условие и задачи</label>
+              ${renderMathToolbar('new-a-desc', true)}
+              <textarea id="new-a-desc" rows="4" required placeholder="Например: Вычислить 5³ + (√2)⁴ - (x + 1)⁵..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Прикрепить файлы (PDF, Word, картинки)</label>
+              <label class="flex items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl p-3 cursor-pointer transition-colors bg-slate-50">
+                <i data-lucide="paperclip" class="w-4 h-4 text-indigo-600"></i>
+                <span class="text-xs font-medium text-slate-600">Выбрать PDF, DOC/DOCX или изображения</span>
+                <input id="teacher-files-input" type="file" multiple accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*" class="hidden" />
+              </label>
+              <div id="teacher-files-list" class="mt-2 flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button data-close-modal type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Отмена</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Выдать задание</button>
+            </div>
+          </form>
+        `);
+      }
+
+      function openCheckAssignmentModal(assignmentId) {
+        const a = state.assignments.find(item => item.id === assignmentId);
+        if (!a) return;
+        openModal(`
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">${escapeHtml(a.subject)} · Проверка работы</div>
+              <h3 class="font-bold text-slate-900 text-base truncate">${escapeHtml(a.title)}</h3>
+            </div>
+            <button data-close-modal type="button" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="check-assignment-form" data-id="${a.id}" class="p-5 flex flex-col gap-4 max-h-[80vh] overflow-y-auto custom-scroll">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <div class="text-xs font-semibold text-slate-500 mb-1">Ответ ученика</div>
+              <div class="text-sm text-slate-800 whitespace-pre-line">${a.studentAnswer ? escapeHtml(a.studentAnswer) : '<span class="text-slate-400 italic">Ученик ещё не отправил текстовый ответ</span>'}</div>
+              ${a.studentPhotoData ? `<img src="${a.studentPhotoData}" alt="Решение" class="mt-2 max-h-56 rounded-lg border border-slate-200 bg-white" />` : a.studentPhotoName ? `<div class="mt-2 text-xs text-indigo-700">Прикреплён файл: ${escapeHtml(a.studentPhotoName)}</div>` : ''}
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Итог проверки</label>
+              <div class="grid grid-cols-5 gap-2" id="grade-buttons">
+                ${['5', '4', '3', 'Зачёт', 'На доработку'].map(g => `
+                  <button type="button" data-pick-grade="${g}" class="py-2 px-1 rounded-xl text-xs font-semibold border transition-all ${
+                    a.grade === g
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }">${g}</button>
+                `).join('')}
+              </div>
+              <input id="check-grade-input" type="hidden" value="${escapeHtml(a.grade || '5')}" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Комментарий ученику</label>
+              ${renderMathToolbar('check-feedback-input', true)}
+              <textarea id="check-feedback-input" rows="3" placeholder="Что получилось хорошо, а где стоит поправить решение..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">${escapeHtml(a.teacherFeedback)}</textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button data-close-modal type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Закрыть</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Сохранить проверку</button>
+            </div>
+          </form>
+        `);
+      }
+
+      let pendingUploadData = null;
+      let pendingUploadName = '';
+
+      function openSubmitAssignmentModal(assignmentId) {
+        const a = state.assignments.find(item => item.id === assignmentId);
+        if (!a) return;
+        pendingUploadData = a.studentPhotoData || null;
+        pendingUploadName = a.studentPhotoName || '';
+
+        openModal(`
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">${escapeHtml(a.subject)} · Отправка решения</div>
+              <h3 class="font-bold text-slate-900 text-base truncate">${escapeHtml(a.title)}</h3>
+            </div>
+            <button data-close-modal type="button" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="submit-assignment-form" data-id="${a.id}" class="p-5 flex flex-col gap-4 max-h-[80vh] overflow-y-auto custom-scroll">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-sm text-slate-700 whitespace-pre-line">${escapeHtml(a.description)}</div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ваш ответ или решение</label>
+              ${renderMathToolbar('submit-answer-input', true)}
+              <textarea id="submit-answer-input" rows="4" placeholder="Запишите ответ или ход решения..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">${escapeHtml(a.studentAnswer)}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Прикрепить фото тетради (необязательно)</label>
+              <label class="flex items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl p-3 cursor-pointer transition-colors bg-slate-50">
+                <i data-lucide="camera" class="w-4 h-4 text-indigo-600"></i>
+                <span id="upload-file-label" class="text-xs font-medium text-slate-600">${pendingUploadName ? escapeHtml(pendingUploadName) : 'Выбрать фото с устройства'}</span>
+                <input id="submit-photo-input" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button data-close-modal type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Отмена</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Отправить на проверку</button>
+            </div>
+          </form>
+        `);
+      }
+
+      function openAddStudentModal() {
+        openModal(`
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-base">Добавить ученика</h3>
+            <button data-close-modal type="button" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="add-student-form" class="p-5 flex flex-col gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Имя ученика</label>
+              <input id="new-s-name" type="text" required placeholder="Например: Артём" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Класс / уровень</label>
+              <input id="new-s-grade" type="text" required placeholder="Например: 9 класс (ОГЭ)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Цель занятий</label>
+              <input id="new-s-goal" type="text" placeholder="Подтянуть геометрию и подготовиться к контрольной" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button data-close-modal type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Отмена</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Добавить</button>
+            </div>
+          </form>
+        `);
+      }
+
+      function openLessonModal(lessonId) {
+        const student = getActiveStudent();
+        const existing = lessonId ? (student.lessons || []).find(l => l.id === lessonId) : null;
+        const isEdit = Boolean(existing);
+        const dateVal = existing ? existing.date : '2026-11-30';
+        const timeVal = existing ? existing.time : '17:00';
+        const subjVal = existing ? existing.subject : 'Алгебра';
+        const topicVal = existing ? existing.topic : '';
+        const linkVal = existing ? (existing.link || student.callLink) : student.callLink;
+
+        openModal(`
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-base">${isEdit ? 'Изменить созвон' : 'Новый созвон'} · ${escapeHtml(student.name)}</h3>
+            <button data-close-modal type="button" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="edit-lesson-form" data-lesson-id="${isEdit ? escapeHtml(existing.id) : ''}" class="p-5 flex flex-col gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Название / тема созвона</label>
+              <input id="edit-l-topic" type="text" value="${escapeHtml(topicVal)}" required placeholder="Например: Разбор контрольной по алгебре" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Дата</label>
+                <input id="edit-l-date" type="date" value="${escapeHtml(dateVal)}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Время</label>
+                <input id="edit-l-time" type="time" value="${escapeHtml(timeVal)}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Предмет</label>
+              <select id="edit-l-subject" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <option value="Алгебра" ${subjVal === 'Алгебра' ? 'selected' : ''}>Алгебра</option>
+                <option value="Геометрия" ${subjVal === 'Геометрия' ? 'selected' : ''}>Геометрия</option>
+                <option value="Алгебра и геометрия" ${subjVal === 'Алгебра и геометрия' ? 'selected' : ''}>Алгебра и геометрия</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ссылка на Яндекс Телемост</label>
+              <input id="edit-l-link" type="url" value="${escapeHtml(linkVal)}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button data-close-modal type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Отмена</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">${isEdit ? 'Сохранить' : 'Добавить созвон'}</button>
+            </div>
+          </form>
+        `);
+      }
+
+      // Video Call + Interactive Math Whiteboard Logic
+      let callTimerId = null;
+      let callSeconds = 0;
+      let micOn = true;
+      let camOn = true;
+      let screenOn = false;
+
+      let wbTool = 'pen';
+      let wbColor = '#0f172a';
+      let wbGridOn = true;
+      let wbDrawing = false;
+      let wbStartX = 0;
+      let wbStartY = 0;
+      let wbSnapshot = null;
+      const wbHistory = [];
+      let wbLabels = [];
+      let editingLabelId = null;
+
+      const wbCanvas = document.getElementById('wb-canvas');
+      const wbCtx = wbCanvas.getContext('2d');
+      const wbLabelsLayer = document.getElementById('wb-labels-layer');
+
+      function pushWbHistory() {
+        if (wbCanvas.width <= 0 || wbCanvas.height <= 0) return;
+        wbHistory.push({
+          imageData: wbCtx.getImageData(0, 0, wbCanvas.width, wbCanvas.height),
+          labels: wbLabels.map(l => ({ ...l }))
+        });
+        if (wbHistory.length > 25) wbHistory.shift();
+      }
+
+      function renderWbLabels() {
+        if (!wbLabelsLayer) return;
+        wbLabelsLayer.innerHTML = wbLabels.map(lbl => `
+          <div data-wb-label-id="${lbl.id}" style="left:${lbl.x}px; top:${lbl.y}px; color:${lbl.color}; font-size:${lbl.fontSize}px;" class="wb-label-item group pointer-events-auto absolute select-none touch-none cursor-move px-1.5 py-0.5 rounded-md font-semibold leading-tight border border-transparent hover:border-indigo-400 hover:border-dashed hover:bg-white/85 transition-colors flex items-center gap-1">
+            <span class="whitespace-nowrap">${escapeHtml(lbl.text)}</span>
+            <button data-wb-delete-label="${lbl.id}" type="button" title="Удалить надпись" class="opacity-0 group-hover:opacity-100 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] leading-none flex items-center justify-center shrink-0 transition-opacity">×</button>
+          </div>
+        `).join('');
+      }
+
+      function resizeWhiteboard() {
+        const container = document.getElementById('wb-container');
+        if (!container) return;
+        const rect = container.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const prev = document.createElement('canvas');
+        prev.width = wbCanvas.width;
+        prev.height = wbCanvas.height;
+        if (wbCanvas.width > 0 && wbCanvas.height > 0) {
+          prev.getContext('2d').drawImage(wbCanvas, 0, 0);
+        }
+        wbCanvas.width = Math.floor(rect.width);
+        wbCanvas.height = Math.floor(rect.height);
+        if (prev.width > 0 && prev.height > 0) {
+          wbCtx.drawImage(prev, 0, 0);
+        }
+      }
+
+      function getCanvasPos(e) {
+        const rect = wbCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      let wbTextPos = { x: 0, y: 0 };
+      let wbFontSize = 18;
+      const wbTextOverlay = document.getElementById('wb-text-overlay');
+      const wbTextInput = document.getElementById('wb-text-input');
+
+      function openWbTextAt(x, y, existingLabel) {
+        const container = document.getElementById('wb-container');
+        const maxX = Math.max(8, container.clientWidth - 230);
+        const maxY = Math.max(8, container.clientHeight - 88);
+        wbTextPos = { x, y };
+        editingLabelId = existingLabel ? existingLabel.id : null;
+        wbTextOverlay.style.left = `${Math.min(Math.max(8, x), maxX)}px`;
+        wbTextOverlay.style.top = `${Math.min(Math.max(8, y - 16), maxY)}px`;
+        wbTextOverlay.classList.remove('hidden');
+        wbTextOverlay.classList.add('flex');
+        wbTextInput.value = existingLabel ? existingLabel.text : '';
+        wbTextInput.style.color = existingLabel ? existingLabel.color : wbColor;
+        requestAnimationFrame(() => {
+          wbTextInput.focus();
+          wbTextInput.select();
+        });
+      }
+
+      function closeWbText() {
+        wbTextOverlay.classList.add('hidden');
+        wbTextOverlay.classList.remove('flex');
+        wbTextInput.value = '';
+        editingLabelId = null;
+      }
+
+      function commitWbText() {
+        const text = (wbTextInput.value || '').trim();
+        if (!text) {
+          closeWbText();
+          return;
+        }
+        pushWbHistory();
+        if (editingLabelId) {
+          const existing = wbLabels.find(l => l.id === editingLabelId);
+          if (existing) {
+            existing.text = text;
+            existing.color = wbColor;
+            existing.fontSize = wbFontSize;
+          }
+        } else {
+          wbLabels.push({
+            id: 'lbl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            text,
+            x: Math.max(6, Math.round(wbTextPos.x - 6)),
+            y: Math.max(6, Math.round(wbTextPos.y - wbFontSize * 0.6)),
+            color: wbColor,
+            fontSize: wbFontSize
+          });
+        }
+        renderWbLabels();
+        closeWbText();
+      }
+
+      // Drag & drop + delete + double-click edit for whiteboard text labels
+      let draggingLabel = null;
+      let dragOffsetX = 0;
+      let dragOffsetY = 0;
+      let dragMoved = false;
+
+      function startLabelDrag(e) {
+        const delBtn = e.target.closest('[data-wb-delete-label]');
+        if (delBtn) {
+          e.stopPropagation();
+          const delId = delBtn.getAttribute('data-wb-delete-label');
+          pushWbHistory();
+          wbLabels = wbLabels.filter(l => l.id !== delId);
+          renderWbLabels();
+          return;
+        }
+        const labelEl = e.target.closest('[data-wb-label-id]');
+        if (!labelEl) return;
+        e.stopPropagation();
+
+        const id = labelEl.getAttribute('data-wb-label-id');
+        if (wbTool === 'eraser') {
+          pushWbHistory();
+          wbLabels = wbLabels.filter(l => l.id !== id);
+          renderWbLabels();
+          return;
+        }
+
+        const lbl = wbLabels.find(l => l.id === id);
+        if (!lbl) return;
+        const containerRect = document.getElementById('wb-container').getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        draggingLabel = { lbl, el: labelEl, startX: lbl.x, startY: lbl.y };
+        dragOffsetX = clientX - containerRect.left - lbl.x;
+        dragOffsetY = clientY - containerRect.top - lbl.y;
+        dragMoved = false;
+      }
+
+      function moveLabelDrag(e) {
+        if (!draggingLabel) return;
+        e.preventDefault();
+        const container = document.getElementById('wb-container');
+        const rect = container.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const newX = Math.max(4, Math.min(rect.width - 40, Math.round(clientX - rect.left - dragOffsetX)));
+        const newY = Math.max(4, Math.min(rect.height - 28, Math.round(clientY - rect.top - dragOffsetY)));
+        if (Math.abs(newX - draggingLabel.startX) > 2 || Math.abs(newY - draggingLabel.startY) > 2) {
+          if (!dragMoved) {
+            pushWbHistory();
+            dragMoved = true;
+          }
+        }
+        draggingLabel.lbl.x = newX;
+        draggingLabel.lbl.y = newY;
+        draggingLabel.el.style.left = `${newX}px`;
+        draggingLabel.el.style.top = `${newY}px`;
+      }
+
+      function endLabelDrag() {
+        draggingLabel = null;
+      }
+
+      wbLabelsLayer.addEventListener('mousedown', startLabelDrag);
+      wbLabelsLayer.addEventListener('touchstart', startLabelDrag, { passive: false });
+      window.addEventListener('mousemove', moveLabelDrag);
+      window.addEventListener('touchmove', moveLabelDrag, { passive: false });
+      window.addEventListener('mouseup', endLabelDrag);
+      window.addEventListener('touchend', endLabelDrag);
+
+      wbLabelsLayer.addEventListener('dblclick', (e) => {
+        const labelEl = e.target.closest('[data-wb-label-id]');
+        if (!labelEl) return;
+        e.stopPropagation();
+        const id = labelEl.getAttribute('data-wb-label-id');
+        const lbl = wbLabels.find(l => l.id === id);
+        if (lbl) {
+          openWbTextAt(lbl.x, lbl.y, lbl);
+        }
+      });
+
+      function startWbDraw(e) {
+        e.preventDefault();
+        const pos = getCanvasPos(e);
+        if (wbTool === 'text') {
+          if (!wbTextOverlay.classList.contains('hidden') && wbTextInput.value.trim()) {
+            commitWbText();
+          }
+          openWbTextAt(pos.x, pos.y);
+          return;
+        }
+        if (!wbTextOverlay.classList.contains('hidden')) {
+          commitWbText();
+        }
+        pushWbHistory();
+        wbDrawing = true;
+        wbStartX = pos.x;
+        wbStartY = pos.y;
+        wbCtx.lineCap = 'round';
+        wbCtx.lineJoin = 'round';
+        if (wbTool === 'pen' || wbTool === 'eraser') {
+          wbCtx.beginPath();
+          wbCtx.moveTo(pos.x, pos.y);
+        } else {
+          wbSnapshot = wbCtx.getImageData(0, 0, wbCanvas.width, wbCanvas.height);
+        }
+      }
+
+      function drawGeometryShape(ctx, tool, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+        const signX = dx >= 0 ? 1 : -1;
+        const signY = dy >= 0 ? 1 : -1;
+
+        ctx.beginPath();
+        if (tool === 'line') {
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+        } else if (tool === 'circle') {
+          const r = Math.hypot(dx, dy);
+          ctx.arc(x1, y1, r, 0, Math.PI * 2);
+        } else if (tool === 'square') {
+          const side = Math.max(absDx, absDy);
+          ctx.rect(x1, y1, side * signX, side * signY);
+        } else if (tool === 'rect') {
+          ctx.rect(x1, y1, dx, dy);
+        } else if (tool === 'tri-equilateral') {
+          const side = Math.max(absDx, absDy);
+          const h = (Math.sqrt(3) / 2) * side;
+          const bx1 = x1;
+          const bx2 = x1 + side * signX;
+          const by = y1 + h * signY;
+          ctx.moveTo((bx1 + bx2) / 2, y1);
+          ctx.lineTo(bx2, by);
+          ctx.lineTo(bx1, by);
+          ctx.closePath();
+        } else if (tool === 'tri-right') {
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x1, y2);
+          ctx.lineTo(x2, y2);
+          ctx.closePath();
+          // Small right-angle corner mark
+          const mark = Math.min(14, absDx * 0.25, absDy * 0.25);
+          if (mark >= 4) {
+            ctx.moveTo(x1, y2 - mark * signY);
+            ctx.lineTo(x1 + mark * signX, y2 - mark * signY);
+            ctx.lineTo(x1 + mark * signX, y2);
+          }
+        } else if (tool === 'tri-isosceles') {
+          ctx.moveTo((x1 + x2) / 2, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x1, y2);
+          ctx.closePath();
+        } else if (tool === 'tri-obtuse') {
+          // Obtuse angle at bottom-left vertex by shifting top apex outward
+          const apexX = x1 - dx * 0.35;
+          ctx.moveTo(apexX, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x1, y2);
+          ctx.closePath();
+        } else if (tool === 'parallelogram') {
+          const skew = dx * 0.25;
+          ctx.moveTo(x1 + skew, y1);
+          ctx.lineTo(x2, y1);
+          ctx.lineTo(x2 - skew, y2);
+          ctx.lineTo(x1, y2);
+          ctx.closePath();
+        } else if (tool === 'trapezoid') {
+          const inset = dx * 0.22;
+          ctx.moveTo(x1 + inset, y1);
+          ctx.lineTo(x2 - inset, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x1, y2);
+          ctx.closePath();
+        } else if (tool === 'rhombus') {
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          ctx.moveTo(mx, y1);
+          ctx.lineTo(x2, my);
+          ctx.lineTo(mx, y2);
+          ctx.lineTo(x1, my);
+          ctx.closePath();
+        } else if (tool === 'axes') {
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          const left = Math.min(x1, x2);
+          const right = Math.max(x1, x2);
+          const top = Math.min(y1, y2);
+          const bottom = Math.max(y1, y2);
+          // X axis
+          ctx.moveTo(left, my);
+          ctx.lineTo(right, my);
+          ctx.moveTo(right - 8, my - 5);
+          ctx.lineTo(right, my);
+          ctx.lineTo(right - 8, my + 5);
+          // Y axis
+          ctx.moveTo(mx, bottom);
+          ctx.lineTo(mx, top);
+          ctx.moveTo(mx - 5, top + 8);
+          ctx.lineTo(mx, top);
+          ctx.lineTo(mx + 5, top + 8);
+        }
+        ctx.stroke();
+      }
+
+      function moveWbDraw(e) {
+        if (!wbDrawing) return;
+        e.preventDefault();
+        const pos = getCanvasPos(e);
+        if (wbTool === 'pen') {
+          wbCtx.globalCompositeOperation = 'source-over';
+          wbCtx.strokeStyle = wbColor;
+          wbCtx.lineWidth = 2.5;
+          wbCtx.lineTo(pos.x, pos.y);
+          wbCtx.stroke();
+        } else if (wbTool === 'eraser') {
+          wbCtx.globalCompositeOperation = 'destination-out';
+          wbCtx.lineWidth = 20;
+          wbCtx.lineTo(pos.x, pos.y);
+          wbCtx.stroke();
+        } else if (wbSnapshot) {
+          wbCtx.globalCompositeOperation = 'source-over';
+          wbCtx.putImageData(wbSnapshot, 0, 0);
+          wbCtx.strokeStyle = wbColor;
+          wbCtx.lineWidth = 2.5;
+          drawGeometryShape(wbCtx, wbTool, wbStartX, wbStartY, pos.x, pos.y);
+        }
+      }
+
+      function endWbDraw() {
+        if (!wbDrawing) return;
+        wbDrawing = false;
+        wbCtx.globalCompositeOperation = 'source-over';
+        wbSnapshot = null;
+      }
+
+      wbCanvas.addEventListener('mousedown', startWbDraw);
+      wbCanvas.addEventListener('mousemove', moveWbDraw);
+      window.addEventListener('mouseup', endWbDraw);
+      wbCanvas.addEventListener('touchstart', startWbDraw, { passive: false });
+      wbCanvas.addEventListener('touchmove', moveWbDraw, { passive: false });
+      window.addEventListener('touchend', endWbDraw);
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('call-modal').classList.contains('hidden')) {
+          resizeWhiteboard();
+        }
+      });
+
+      let activeCallLink = '';
+
+      function openCallRoom(lessonId) {
+        const student = getActiveStudent();
+        const lesson = (lessonId && (student.lessons || []).find(l => l.id === lessonId)) || getNextLesson(student);
+        const subj = lesson ? lesson.subject : 'Алгебра и геометрия';
+        const topic = lesson ? lesson.topic : 'Онлайн-занятие с доской';
+        activeCallLink = (lesson && lesson.link) || student.callLink;
+        document.getElementById('call-title').textContent = `Урок: ${subj} · ${student.name}`;
+        document.getElementById('call-subtitle').textContent = topic;
+        document.getElementById('call-student-avatar').textContent = student.initials;
+        document.getElementById('call-student-name').textContent = student.name;
+
+        const callModal = document.getElementById('call-modal');
+        callModal.classList.remove('hidden');
+        callModal.classList.add('flex');
+
+        callSeconds = 0;
+        document.getElementById('call-timer').textContent = '00:00';
+        if (callTimerId) clearInterval(callTimerId);
+        callTimerId = setInterval(() => {
+          callSeconds += 1;
+          const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const s = String(callSeconds % 60).padStart(2, '0');
+          document.getElementById('call-timer').textContent = `${m}:${s}`;
+        }, 1000);
+
+        requestAnimationFrame(() => {
+          resizeWhiteboard();
+          lucide.createIcons();
+        });
+      }
+
+      function closeCallRoom() {
+        if (callTimerId) {
+          clearInterval(callTimerId);
+          callTimerId = null;
+        }
+        const callModal = document.getElementById('call-modal');
+        callModal.classList.add('hidden');
+        callModal.classList.remove('flex');
+        showToast('Созвон завершён', 'info');
+      }
+
+      // Event Listeners (Global Delegation + Direct Controls)
+      document.getElementById('role-teacher-btn').addEventListener('click', () => {
+        state.role = 'teacher';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('role-student-btn').addEventListener('click', () => {
+        state.role = 'student';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('header-help-btn').addEventListener('click', () => {
+        state.activeTab = 'help';
+        helpAudience = null;
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('header-call-btn').addEventListener('click', () => openCallRoom(null));
+      document.getElementById('add-student-btn').addEventListener('click', openAddStudentModal);
+
+      document.getElementById('tab-assignments').addEventListener('click', () => {
+        state.activeTab = 'assignments';
+        saveState();
+        renderAll();
+      });
+      document.getElementById('tab-chat').addEventListener('click', () => {
+        state.activeTab = 'chat';
+        saveState();
+        renderAll();
+      });
+      document.getElementById('tab-schedule').addEventListener('click', () => {
+        state.activeTab = 'schedule';
+        saveState();
+        renderAll();
+      });
+      document.getElementById('tab-help').addEventListener('click', () => {
+        state.activeTab = 'help';
+        helpAudience = null;
+        saveState();
+        renderAll();
+      });
+
+      // Call Room Controls
+      document.getElementById('call-close-btn').addEventListener('click', closeCallRoom);
+      document.getElementById('call-copy-link-btn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        copyToClipboard(activeCallLink || student.callLink, 'Ссылка на урок скопирована');
+      });
+
+      document.getElementById('toggle-mic-btn').addEventListener('click', (e) => {
+        micOn = !micOn;
+        const btn = e.currentTarget;
+        btn.className = `w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${micOn ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-rose-600 hover:bg-rose-700 text-white'}`;
+        btn.innerHTML = `<i data-lucide="${micOn ? 'mic' : 'mic-off'}" class="w-5 h-5"></i>`;
+        lucide.createIcons({ nodes: [btn] });
+        showToast(micOn ? 'Микрофон включён' : 'Микрофон выключен', 'info');
+      });
+
+      document.getElementById('toggle-cam-btn').addEventListener('click', (e) => {
+        camOn = !camOn;
+        const btn = e.currentTarget;
+        btn.className = `w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${camOn ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-rose-600 hover:bg-rose-700 text-white'}`;
+        btn.innerHTML = `<i data-lucide="${camOn ? 'video' : 'video-off'}" class="w-5 h-5"></i>`;
+        const badge = document.getElementById('call-cam-badge');
+        badge.textContent = camOn ? 'В сети' : 'Камера выкл.';
+        lucide.createIcons({ nodes: [btn] });
+        showToast(camOn ? 'Камера включена' : 'Камера выключена', 'info');
+      });
+
+      document.getElementById('toggle-screen-btn').addEventListener('click', (e) => {
+        screenOn = !screenOn;
+        const btn = e.currentTarget;
+        btn.className = `w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${screenOn ? 'bg-indigo-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-white'}`;
+        showToast(screenOn ? 'Демонстрация доски активна' : 'Демонстрация остановлена', 'info');
+      });
+
+      // Whiteboard toolbar buttons & geometric shapes dropdown
+      const wbShapesTrigger = document.getElementById('wb-shapes-trigger');
+      const wbShapesMenu = document.getElementById('wb-shapes-menu');
+      const wbShapesLabel = document.getElementById('wb-shapes-label');
+
+      function resetWbToolHighlight() {
+        document.querySelectorAll('.wb-tool-btn').forEach(b => {
+          b.className = 'wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1';
+        });
+        wbShapesTrigger.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 transition-colors';
+      }
+
+      document.querySelectorAll('.wb-tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wbTool = btn.getAttribute('data-wb-tool');
+          resetWbToolHighlight();
+          btn.className = 'wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white flex items-center gap-1';
+          wbShapesLabel.textContent = 'Фигуры';
+          wbShapesMenu.classList.add('hidden');
+          wbCanvas.style.cursor = wbTool === 'text' ? 'text' : 'crosshair';
+          if (wbTool !== 'text' && !wbTextOverlay.classList.contains('hidden')) {
+            commitWbText();
+          }
+        });
+      });
+
+      document.getElementById('wb-text-commit').addEventListener('click', commitWbText);
+      document.getElementById('wb-text-cancel').addEventListener('click', closeWbText);
+      wbTextInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitWbText();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeWbText();
+        }
+      });
+
+      document.querySelectorAll('[data-wb-text-sym]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          insertAtCursor(wbTextInput, btn.getAttribute('data-wb-text-sym'));
+        });
+      });
+
+      document.querySelectorAll('#wb-text-sizes button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wbFontSize = parseInt(btn.getAttribute('data-wb-size'), 10) || 18;
+          document.querySelectorAll('#wb-text-sizes button').forEach(b => {
+            b.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600';
+          });
+          btn.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-600 text-white';
+          wbTextInput.focus();
+        });
+      });
+
+      wbShapesTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wbShapesMenu.classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.wb-shape-item').forEach(item => {
+        item.addEventListener('click', () => {
+          wbTool = item.getAttribute('data-wb-shape');
+          const label = item.getAttribute('data-shape-name') || 'Фигуры';
+          resetWbToolHighlight();
+          wbShapesTrigger.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white flex items-center gap-1.5 transition-colors';
+          wbShapesLabel.textContent = label;
+          wbShapesMenu.classList.add('hidden');
+          wbCanvas.style.cursor = 'crosshair';
+          if (!wbTextOverlay.classList.contains('hidden')) commitWbText();
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#wb-shapes-dropdown-wrap')) {
+          wbShapesMenu.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('#wb-colors button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wbColor = btn.getAttribute('data-wb-color');
+          document.querySelectorAll('#wb-colors button').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-indigo-500'));
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-indigo-500');
+          if (wbTextInput) wbTextInput.style.color = wbColor;
+        });
+      });
+
+      document.getElementById('wb-undo-btn').addEventListener('click', () => {
+        if (wbHistory.length === 0) return;
+        const prev = wbHistory.pop();
+        if (prev && prev.imageData) {
+          wbCtx.putImageData(prev.imageData, 0, 0);
+          wbLabels = prev.labels || [];
+          renderWbLabels();
+        }
+      });
+
+      document.getElementById('wb-grid-toggle').addEventListener('click', (e) => {
+        wbGridOn = !wbGridOn;
+        const container = document.getElementById('wb-container');
+        if (wbGridOn) {
+          container.classList.add('grid-canvas-bg');
+          container.classList.remove('bg-white');
+          e.currentTarget.className = 'px-2 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200';
+        } else {
+          container.classList.remove('grid-canvas-bg');
+          container.classList.add('bg-white');
+          e.currentTarget.className = 'px-2 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200';
+        }
+      });
+
+      document.getElementById('wb-clear-btn').addEventListener('click', () => {
+        pushWbHistory();
+        wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
+        wbLabels = [];
+        renderWbLabels();
+      });
+
+      // Delegated clicks across body
+      document.body.addEventListener('click', (e) => {
+        const selectStudentBtn = e.target.closest('[data-select-student]');
+        if (selectStudentBtn) {
+          state.activeStudentId = selectStudentBtn.getAttribute('data-select-student');
+          saveState();
+          renderAll();
+          return;
+        }
+
+        const joinLessonBtn = e.target.closest('[data-join-lesson-id]');
+        if (joinLessonBtn) {
+          openCallRoom(joinLessonBtn.getAttribute('data-join-lesson-id'));
+          return;
+        }
+
+        const copyLinkBtn = e.target.closest('[data-copy-lesson-link]');
+        if (copyLinkBtn) {
+          copyToClipboard(copyLinkBtn.getAttribute('data-copy-lesson-link'), 'Ссылка на урок скопирована');
+          return;
+        }
+
+        if (e.target.closest('[data-add-lesson]')) {
+          openLessonModal(null);
+          return;
+        }
+
+        const editLessonBtn = e.target.closest('[data-edit-lesson-id]');
+        if (editLessonBtn) {
+          openLessonModal(editLessonBtn.getAttribute('data-edit-lesson-id'));
+          return;
+        }
+
+        const deleteLessonBtn = e.target.closest('[data-delete-lesson-id]');
+        if (deleteLessonBtn) {
+          const delId = deleteLessonBtn.getAttribute('data-delete-lesson-id');
+          const student = getActiveStudent();
+          student.lessons = (student.lessons || []).filter(l => l.id !== delId);
+          saveState();
+          renderAll();
+          showToast('Созвон удалён', 'info');
+          return;
+        }
+
+        if (e.target.closest('#create-assignment-btn')) {
+          openCreateAssignmentModal();
+          return;
+        }
+
+        const filterStatus = e.target.closest('[data-filter-status]');
+        if (filterStatus) {
+          state.assignmentFilter = filterStatus.getAttribute('data-filter-status');
+          renderAll();
+          return;
+        }
+
+        const filterSubject = e.target.closest('[data-filter-subject]');
+        if (filterSubject) {
+          state.subjectFilter = filterSubject.getAttribute('data-filter-subject');
+          renderAll();
+          return;
+        }
+
+        const openCheck = e.target.closest('[data-open-check]');
+        if (openCheck) {
+          openCheckAssignmentModal(openCheck.getAttribute('data-open-check'));
+          return;
+        }
+
+        const openSubmit = e.target.closest('[data-open-submit]');
+        if (openSubmit) {
+          openSubmitAssignmentModal(openSubmit.getAttribute('data-open-submit'));
+          return;
+        }
+
+        const discussBtn = e.target.closest('[data-discuss-assignment]');
+        if (discussBtn) {
+          const a = state.assignments.find(item => item.id === discussBtn.getAttribute('data-discuss-assignment'));
+          state.activeTab = 'chat';
+          renderAll();
+          const input = document.getElementById('chat-input');
+          if (input && a) {
+            input.value = `По заданию «${a.title}»: `;
+            input.focus();
+          }
+          return;
+        }
+
+        const mathInsertBtn = e.target.closest('[data-math-insert]');
+        if (mathInsertBtn) {
+          const targetId = mathInsertBtn.getAttribute('data-target');
+          const token = mathInsertBtn.getAttribute('data-math-insert');
+          const el = document.getElementById(targetId);
+          insertAtCursor(el, token);
+          return;
+        }
+
+        const supToggleBtn = e.target.closest('[data-sup-toggle]');
+        if (supToggleBtn) {
+          const targetId = supToggleBtn.getAttribute('data-sup-toggle');
+          const el = document.getElementById(targetId);
+          if (el && el.selectionStart != null && el.selectionEnd != null && el.selectionStart !== el.selectionEnd) {
+            const start = el.selectionStart;
+            const end = el.selectionEnd;
+            const converted = toSuperscript(el.value.slice(start, end));
+            el.value = el.value.slice(0, start) + converted + el.value.slice(end);
+            el.focus();
+            el.setSelectionRange(start + converted.length, start + converted.length);
+            showToast('Выделенный текст переведён в степень', 'info');
+            return;
+          }
+          if (activeSuperscriptTargets.has(targetId)) {
+            activeSuperscriptTargets.delete(targetId);
+          } else {
+            activeSuperscriptTargets.add(targetId);
+          }
+          updateSuperscriptToolbarUI(targetId);
+          if (el) el.focus();
+          return;
+        }
+
+        const pickGrade = e.target.closest('[data-pick-grade]');
+        if (pickGrade) {
+          const val = pickGrade.getAttribute('data-pick-grade');
+          const hiddenInput = document.getElementById('check-grade-input');
+          if (hiddenInput) hiddenInput.value = val;
+          document.querySelectorAll('#grade-buttons button').forEach(b => {
+            b.className = 'py-2 px-1 rounded-xl text-xs font-semibold border transition-all bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+          });
+          pickGrade.className = 'py-2 px-1 rounded-xl text-xs font-semibold border transition-all bg-indigo-600 text-white border-indigo-600';
+          return;
+        }
+
+        const removeTeacherFileBtn = e.target.closest('[data-remove-teacher-file]');
+        if (removeTeacherFileBtn) {
+          const idx = parseInt(removeTeacherFileBtn.getAttribute('data-remove-teacher-file'), 10);
+          if (!Number.isNaN(idx)) {
+            pendingTeacherFiles.splice(idx, 1);
+            renderPendingTeacherFiles();
+          }
+          return;
+        }
+
+        const helpModeBtn = e.target.closest('[data-help-mode]');
+        if (helpModeBtn) {
+          helpAudience = helpModeBtn.getAttribute('data-help-mode');
+          renderAll();
+          return;
+        }
+
+        const faqBtn = e.target.closest('[data-faq-toggle]');
+        if (faqBtn) {
+          const idx = parseInt(faqBtn.getAttribute('data-faq-toggle'), 10);
+          openFaqIndex = openFaqIndex === idx ? -1 : idx;
+          renderAll();
+          return;
+        }
+
+        if (e.target.closest('[data-help-try-board]')) {
+          openCallRoom(null);
+          return;
+        }
+
+        if (e.target.closest('[data-reopen-welcome]')) {
+          openWelcomeModal(state.role);
+          return;
+        }
+
+        const welcomeRoleBtn = e.target.closest('[data-welcome-role]');
+        if (welcomeRoleBtn) {
+          const r = welcomeRoleBtn.getAttribute('data-welcome-role');
+          state.role = r;
+          saveState();
+          renderAll();
+          openWelcomeModal(r);
+          return;
+        }
+
+        if (e.target.closest('[data-welcome-start]') || e.target.closest('[data-welcome-close]')) {
+          markWelcomeSeen();
+          closeModal();
+          return;
+        }
+
+        if (e.target.closest('[data-welcome-full-help]')) {
+          markWelcomeSeen();
+          closeModal();
+          state.activeTab = 'help';
+          helpAudience = welcomeRole;
+          saveState();
+          renderAll();
+          return;
+        }
+
+        if (e.target.closest('[data-close-modal]')) {
+          closeModal();
+        }
+      });
+
+      // File upload handlers (Submit Modal & Create Assignment Modal)
+      document.body.addEventListener('change', (e) => {
+        if (e.target && e.target.id === 'submit-photo-input') {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          pendingUploadName = file.name;
+          const label = document.getElementById('upload-file-label');
+          if (label) label.textContent = `Выбрано: ${file.name}`;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            pendingUploadData = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        if (e.target && e.target.id === 'teacher-files-input') {
+          const files = Array.from(e.target.files || []);
+          if (files.length === 0) return;
+          files.forEach(file => {
+            const entry = {
+              name: file.name,
+              type: file.type || '',
+              sizeLabel: formatFileSize(file.size),
+              dataUrl: null
+            };
+            pendingTeacherFiles.push(entry);
+            renderPendingTeacherFiles();
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              entry.dataUrl = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          });
+          e.target.value = '';
+        }
+      });
+
+      // Delegated Form Submissions
+      document.body.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (!form) return;
+
+        if (form.id === 'chat-form') {
+          e.preventDefault();
+          const input = document.getElementById('chat-input');
+          const text = (input.value || '').trim();
+          if (!text) return;
+          const sid = state.activeStudentId;
+          if (!state.messages[sid]) state.messages[sid] = [];
+          state.messages[sid].push({
+            id: 'm' + Date.now(),
+            sender: state.role,
+            text,
+            time: getNowTimeStr()
+          });
+          saveState();
+          renderAll();
+          return;
+        }
+
+        if (form.id === 'create-assignment-form') {
+          e.preventDefault();
+          const subject = document.getElementById('new-a-subject').value;
+          const dueDate = document.getElementById('new-a-due').value;
+          const title = document.getElementById('new-a-title').value.trim();
+          const description = document.getElementById('new-a-desc').value.trim();
+          if (!title || !description) return;
+
+          const attachedFiles = pendingTeacherFiles.map(f => ({ ...f }));
+          state.assignments.unshift({
+            id: 'a' + Date.now(),
+            studentId: state.activeStudentId,
+            subject,
+            title,
+            description,
+            dueDate,
+            status: 'new',
+            teacherFiles: attachedFiles,
+            studentAnswer: '',
+            studentPhotoName: '',
+            studentPhotoData: null,
+            teacherFeedback: '',
+            grade: ''
+          });
+
+          if (!state.messages[state.activeStudentId]) state.messages[state.activeStudentId] = [];
+          state.messages[state.activeStudentId].push({
+            id: 'm' + Date.now(),
+            sender: 'teacher',
+            text: `Выдано новое задание по предмету «${subject}»: ${title} (срок: ${formatDateRu(dueDate)})${attachedFiles.length ? ` · Прикреплено файлов: ${attachedFiles.length}` : ''}.`,
+            time: getNowTimeStr()
+          });
+
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Задание выдано ученику');
+          return;
+        }
+
+        if (form.id === 'check-assignment-form') {
+          e.preventDefault();
+          const id = form.getAttribute('data-id');
+          const a = state.assignments.find(item => item.id === id);
+          if (!a) return;
+          const grade = document.getElementById('check-grade-input').value || '5';
+          const feedback = document.getElementById('check-feedback-input').value.trim();
+
+          a.grade = grade;
+          a.teacherFeedback = feedback;
+          a.status = grade === 'На доработку' ? 'revision' : 'checked';
+
+          if (!state.messages[a.studentId]) state.messages[a.studentId] = [];
+          state.messages[a.studentId].push({
+            id: 'm' + Date.now(),
+            sender: 'teacher',
+            text: `Проверила задание «${a.title}». Итог: ${grade}.${feedback ? ' Комментарий: ' + feedback : ''}`,
+            time: getNowTimeStr()
+          });
+
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Проверка сохранена');
+          return;
+        }
+
+        if (form.id === 'submit-assignment-form') {
+          e.preventDefault();
+          const id = form.getAttribute('data-id');
+          const a = state.assignments.find(item => item.id === id);
+          if (!a) return;
+          const answer = document.getElementById('submit-answer-input').value.trim();
+          if (!answer && !pendingUploadName) {
+            showToast('Введите ответ или прикрепите фото тетради', 'error');
+            return;
+          }
+          a.studentAnswer = answer;
+          a.studentPhotoName = pendingUploadName;
+          a.studentPhotoData = pendingUploadData;
+          a.status = 'submitted';
+
+          if (!state.messages[a.studentId]) state.messages[a.studentId] = [];
+          state.messages[a.studentId].push({
+            id: 'm' + Date.now(),
+            sender: 'student',
+            text: `Отправил(а) на проверку задание «${a.title}».`,
+            time: getNowTimeStr()
+          });
+
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Решение отправлено преподавателю');
+          return;
+        }
+
+        if (form.id === 'add-student-form') {
+          e.preventDefault();
+          const name = document.getElementById('new-s-name').value.trim();
+          const grade = document.getElementById('new-s-grade').value.trim();
+          const goal = document.getElementById('new-s-goal').value.trim() || 'Алгебра и геометрия';
+          if (!name || !grade) return;
+
+          const palette = [
+            'bg-indigo-100 text-indigo-700',
+            'bg-emerald-100 text-emerald-700',
+            'bg-amber-100 text-amber-700',
+            'bg-rose-100 text-rose-700',
+            'bg-sky-100 text-sky-700'
+          ];
+          const id = 's' + Date.now();
+          state.students.push({
+            id,
+            name,
+            grade,
+            goal,
+            initials: name.slice(0, 2).toUpperCase(),
+            color: palette[state.students.length % palette.length],
+            callLink: `https://telemost.yandex.ru/j/matklass-${Math.floor(100 + Math.random() * 899)}`,
+            lessons: [{
+              id: 'l_' + id + '_1',
+              date: '2026-11-30',
+              time: '17:00',
+              subject: 'Алгебра',
+              topic: 'Вводное занятие и разбор тем',
+              link: `https://telemost.yandex.ru/j/matklass-${Math.floor(100 + Math.random() * 899)}`
+            }]
+          });
+          state.messages[id] = [
+            { id: 'm' + Date.now(), sender: 'teacher', text: `Добро пожаловать, ${name}! Здесь будут наши задания, чат и ссылка на уроки.`, time: getNowTimeStr() }
+          ];
+          state.activeStudentId = id;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`Ученик «${name}» добавлен`);
+          return;
+        }
+
+        if (form.id === 'edit-lesson-form') {
+          e.preventDefault();
+          const student = getActiveStudent();
+          if (!Array.isArray(student.lessons)) student.lessons = [];
+          const lessonId = form.getAttribute('data-lesson-id');
+          const payload = {
+            date: document.getElementById('edit-l-date').value,
+            time: document.getElementById('edit-l-time').value,
+            subject: document.getElementById('edit-l-subject').value,
+            topic: document.getElementById('edit-l-topic').value.trim(),
+            link: document.getElementById('edit-l-link').value.trim()
+          };
+          if (!payload.topic) return;
+
+          if (lessonId) {
+            const existing = student.lessons.find(l => l.id === lessonId);
+            if (existing) Object.assign(existing, payload);
+            showToast('Созвон обновлён');
+          } else {
+            student.lessons.push({ id: 'l_' + Date.now(), ...payload });
+            if (!state.messages[student.id]) state.messages[student.id] = [];
+            state.messages[student.id].push({
+              id: 'm' + Date.now(),
+              sender: 'teacher',
+              text: `Назначен новый созвон: «${payload.topic}» (${payload.subject}) — ${formatDateRu(payload.date)} в ${payload.time}.`,
+              time: getNowTimeStr()
+            });
+            showToast('Новый созвон добавлен');
+          }
+          student.callLink = payload.link;
+          saveState();
+          closeModal();
+          renderAll();
+        }
+      });
+
+      // Keyboard shortcuts: superscript typing mode & Enter to send in chat
+      document.body.addEventListener('keydown', (e) => {
+        const el = e.target;
+        if (!el || !el.id) return;
+
+        if (activeSuperscriptTargets.has(el.id) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            activeSuperscriptTargets.delete(el.id);
+            updateSuperscriptToolbarUI(el.id);
+            return;
+          }
+          if (e.key === ' ' || e.key === 'Enter') {
+            activeSuperscriptTargets.delete(el.id);
+            updateSuperscriptToolbarUI(el.id);
+          } else if (e.key.length === 1 && SUPERSCRIPT_MAP[e.key.toLowerCase()]) {
+            e.preventDefault();
+            insertAtCursor(el, SUPERSCRIPT_MAP[e.key.toLowerCase()]);
+            return;
+          }
+        }
+
+        if (el.id === 'chat-input' && e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          const form = document.getElementById('chat-form');
+          if (form) form.requestSubmit();
+        }
+      });
+
+      // Initial render
+      renderAll();
+      if (!hasSeenWelcome()) {
+        openWelcomeModal(state.role);
+      }
+    })();
+  </script>
+</body>
+</html>
